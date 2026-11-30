@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossier Corporativo · Sevilla Enero 2027 · Lara María Manyes Font | Viajes Planea</title>
+  <meta name="theme-color" content="#0F172A" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --slate: #1E293B;
+      --gold: #C5A059;
+      --crimson: #C8102E;
+      --bg: #F8FAFC;
+    }
+    body, * {
+      font-family: 'Calibri', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: var(--bg);
+      color: #1E293B;
+    }
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    #corporate-map {
+      width: 100%;
+      height: 480px;
+      min-height: 440px;
+      z-index: 10;
+    }
+    .tab-btn.active {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--gold);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- TOP EXECUTIVE HEADER -->
+  <header class="bg-[#0F172A] text-white border-b-4 border-[#C5A059] shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-3 mb-1">
+          <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-[#C5A059] text-[#0F172A] rounded">Viajes Planea · Corporate</span>
+          <span class="text-xs text-slate-300"><i class="fa-regular fa-calendar mr-1"></i>12 – 13 Enero 2027</span>
+          <span class="text-xs text-slate-300"><i class="fa-solid fa-location-dot mr-1 text-[#C5A059]"></i>Sevilla, España (Origen/Destino: Valencia)</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Dossier Logístico &amp; Movilidad Ejecutiva · Sevilla 2027
+        </h1>
+        <p class="text-sm text-slate-300 mt-0.5">
+          1 Ejecutiva: <strong>Lara María Manyes Font</strong> · Ida Ryanair FR2205 (VLC &rarr; SVQ) · Vuelta Iberia / Air Nostrum IB2393 (SVQ &rarr; VLC)
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-mobile-screen-button text-[#C5A059]"></i> Instalar App (PWA)
+        </button>
+        <a href="tel:+34924952613" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 shadow transition">
+          <i class="fa-solid fa-phone-volume"></i> Asistencia 24h Planea: 924 952 613
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION TABS (10 CORPORATE VIEWS) -->
+  <nav class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('resumen')" id="tab-resumen" class="tab-btn active px-3.5 py-3.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-clipboard-check text-[#C5A059]"></i> 1. Resumen &amp; Auditoría
+      </button>
+      <button onclick="switchTab('itinerario')" id="tab-itinerario" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-timeline text-[#C5A059]"></i> 2. Cronograma Diario
+      </button>
+      <button onclick="switchTab('mapa')" id="tab-mapa" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-map-location-dot text-[#C5A059]"></i> 3. Mapa Operativo
+      </button>
+      <button onclick="switchTab('sede')" id="tab-sede" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-building-user text-[#C5A059]"></i> 4. Guía Ejecutiva
+      </button>
+      <button onclick="switchTab('importante')" id="tab-importante" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-bold text-[#C8102E] hover:text-red-800 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-circle-exclamation text-[#C8102E]"></i> 5. Información Importante
+      </button>
+      <button onclick="switchTab('plania')" id="tab-plania" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-headset text-[#C5A059]"></i> 6. Asistente PlanIA
+      </button>
+      <button onclick="switchTab('gastos')" id="tab-gastos" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-calculator text-[#C5A059]"></i> 7. Dietas &amp; Logística
+      </button>
+      <button onclick="switchTab('seguro')" id="tab-seguro" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-shield-halved text-[#C5A059]"></i> 8. Asistencia &amp; Coberturas
+      </button>
+      <button onclick="switchTab('condiciones')" id="tab-condiciones" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-file-contract text-[#C5A059]"></i> 9. Tarifas &amp; Equipaje
+      </button>
+      <button onclick="switchTab('pwa')" id="tab-pwa" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-download text-[#C5A059]"></i> 10. App Offline
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: RESUMEN & AUDITORÍA ==================== -->
+    <section id="view-resumen" class="tab-view space-y-6">
+
+      <!-- OPERATIONAL AUDIT BANNER -->
+      <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-5 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="p-2 bg-amber-100 text-amber-800 rounded-lg shrink-0 mt-0.5">
+            <i class="fa-solid fa-clipboard-check text-lg"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h2 class="text-base font-extrabold text-amber-950 uppercase tracking-wide">
+                Auditoría Operativa &amp; Avisos de Movilidad · Viajes Planea
+              </h2>
+              <button onclick="switchTab('importante')" class="text-xs font-bold text-[#C8102E] underline hover:text-red-800">
+                Ver Condiciones y Normativa Completa &rarr;
+              </button>
+            </div>
+            <p class="text-xs text-amber-900 mb-3">
+              Verificación documental de los trayectos aéreos confirmados, política de embarque digital y enlaces terrestres en Sevilla y Valencia:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="bg-white/95 border border-emerald-200 rounded-lg p-3">
+                <span class="font-bold text-emerald-800 block mb-1"><i class="fa-solid fa-plane-circle-check mr-1"></i>VUELOS CONFIRMADOS &amp; EQUIPAJE (OK)</span>
+                <p class="text-slate-700">
+                  <strong>&bull; Ida (12/01):</strong> Ryanair <code class="font-mono bg-slate-100 px-1">FR2205</code> (Loc. <code class="font-mono bg-slate-100 px-1">H25C2P</code>) con tarifa <strong>Regular</strong>: incluye Prioridad + 2 piezas de equipaje de mano + asiento reservado. Recordar tarjeta de embarque en <strong>formato digital app Ryanair</strong>.<br/>
+                  <strong>&bull; Vuelta (13/01):</strong> Iberia / Air Nostrum <code class="font-mono bg-slate-100 px-1">IB2393</code> (Loc. <code class="font-mono bg-slate-100 px-1">LBZ9Q</code> · Billete <code class="font-mono bg-slate-100 px-1">075 2116807793</code>). Tarifa Economy (A): 0 maletas facturadas; equipaje de mano en cabina incluido.
+                </p>
+              </div>
+              <div class="bg-white/95 border border-amber-300 rounded-lg p-3">
+                <span class="font-bold text-amber-800 block mb-1"><i class="fa-solid fa-taxi mr-1"></i>CONEXIONES LOCALES SIN CONTRATAR</span>
+                <p class="text-slate-700">
+                  No hay transfer privado ni coche de alquiler contratado en origen ni en destino. Para los traslados <strong>Aeropuerto de Sevilla (SVQ) &harr; Ciudad / Reunión</strong> y accesos en Valencia (VLC), el viajero deberá utilizar taxi o transporte público (Bus Línea EA en Sevilla) y pasar el gasto al departamento correspondiente de su empresa. Radio Taxi Sevilla: <a href="tel:+34954580000" class="underline font-bold">954 58 00 00</a>.
+                </p>
+              </div>
+              <div class="bg-white/95 border border-sky-200 rounded-lg p-3">
+                <span class="font-bold text-sky-800 block mb-1"><i class="fa-solid fa-hotel mr-1 text-[#C5A059]"></i>ALOJAMIENTO EN SEVILLA (NO APORTADO)</span>
+                <p class="text-slate-700">
+                  En este lote documental <strong>no consta reserva de alojamiento</strong> para la noche del 12 al 13 de enero de 2027 en Sevilla. Si dispone de reserva gestionada externamente, recuerde avisar directamente al hotel si su llegada es posterior a las <strong>20:00 h</strong> y realizar el check-out antes de las <strong>12:00 h</strong>. Si desea que Viajes Planea gestione el hotel, contacte al <a href="tel:+34924952613" class="underline font-bold">924 952 613</a>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOMMODATION / LOGISTICS STATUS CARD -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-[#0F172A] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 text-white">
+            <i class="fa-solid fa-suitcase-rolling text-[#C5A059] text-lg"></i>
+            <div>
+              <h3 class="font-bold text-base leading-tight">Ficha Operativa del Desplazamiento · Valencia &harr; Sevilla</h3>
+              <p class="text-xs text-slate-300">Viajera Corporativa: Lara María Manyes Font · Estancia de 2 días / 1 noche en Sevilla</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <i class="fa-solid fa-plane-departure mr-1"></i>Ida: 12/01/2027 · Vuelta: 13/01/2027
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              <i class="fa-solid fa-circle-info mr-1"></i>Alojamiento: Pendiente / No incluido en envío
+            </span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Salida Origen (VLC)</span>
+            <span class="font-extrabold text-sm text-[#0F172A]">Martes, 12 Ene 2027</span>
+            <span class="block text-[11px] text-slate-500">10:25 h · Presentación recom.: 08:25 h</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Regreso Destino (SVQ)</span>
+            <span class="font-extrabold text-sm text-[#0F172A]">Miércoles, 13 Ene 2027</span>
+            <span class="block text-[11px] text-slate-500">19:35 h · Presentación recom.: 17:35 h</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Duración Estancia Sevilla</span>
+            <span class="font-extrabold text-sm text-[#0F172A]">31h 55m en destino</span>
+            <span class="block text-[11px] text-slate-500">Aterrizaje 11:40 h (12/01) a Salida 19:35 h (13/01)</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Alojamiento &amp; Dietas</span>
+            <span class="font-extrabold text-sm text-amber-700">Sin bono hotel adjunto</span>
+            <span class="block text-[11px] text-slate-500">Check-in con DNI si es reserva directa</span>
+          </div>
+        </div>
+
+        <div class="p-5">
+          <p class="font-bold text-slate-800 uppercase text-xs mb-2">Resumen Nominal de Servicios Asignados</p>
+          <div class="grid grid-cols-1 gap-2 text-xs" id="hotel-rooming-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- CONVERGENCE MATRIX TABLE -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-[#0F172A]">
+              <i class="fa-solid fa-table-list text-[#C5A059] mr-2"></i>Matriz Ejecutiva de Llegada, Movilidad y Regreso
+            </h3>
+            <p class="text-xs text-slate-500">Consolidación nominal de vuelos confirmados, localizadores, equipaje y enlaces locales</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded">
+            Zona Horaria: CET (Madrid)
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase text-xs border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Ejecutiva</th>
+                <th class="py-3 px-4 font-bold">Vuelo Ida (12 Ene 2027)</th>
+                <th class="py-3 px-4 font-bold">Movilidad Local &amp; Alojamiento</th>
+                <th class="py-3 px-4 font-bold">Vuelo Regreso (13 Ene 2027)</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TRANSPORT CARDS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="transport-cards-grid">
+        <!-- Populated by JS -->
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: CRONOGRAMA DIARIO ==================== -->
+    <section id="view-itinerario" class="tab-view hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0F172A]">Cronograma Operativo Día a Día</h2>
+          <p class="text-xs text-slate-500">Horarios en hora local peninsular (CET), incluyendo márgenes recomendados de presentación en aeropuerto (2 h antes).</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="scrollToDay('day-1')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800">D1 · 12 Ene 2027</button>
+          <button onclick="scrollToDay('day-2')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800">D2 · 13 Ene 2027</button>
+        </div>
+      </div>
+      <div id="itinerary-container" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MAPA OPERATIVO (ESRI ARCGIS VERIFICADO) ==================== -->
+    <section id="view-mapa" class="tab-view hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0F172A]">Mapa Logístico &amp; Puntos de Control (Coordenadas Verificadas)</h2>
+          <p class="text-xs text-slate-500">Aeropuerto de Sevilla (SVQ), Aeropuerto de Valencia (VLC) y Sugerencias Gastronómicas verificadas en Sevilla (Esri ArcGIS local-safe).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterMapMarkers('ALL')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Todos</button>
+          <button onclick="filterMapMarkers('TRANSPORTE')" class="px-3 py-1.5 rounded-lg bg-blue-100 text-blue-900 text-xs font-bold">Aeropuertos</button>
+          <button onclick="filterMapMarkers('DINING')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-900 text-xs font-bold">Sugerencias Gastronómicas</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <div id="corporate-map"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm overflow-y-auto max-h-[480px] space-y-2.5" id="map-points-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GUÍA EJECUTIVA SEVILLA ==================== -->
+    <section id="view-sede" class="tab-view hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-lg font-extrabold text-[#0F172A] mb-1">Guía Ejecutiva de Sevilla · Enero 2027</h2>
+        <p class="text-xs text-slate-500 mb-4">Climatología invernal, vestimenta recomendada, movilidad aeropuerto-centro y sugerencias gastronómicas verificadas.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-400 mb-1"><i class="fa-solid fa-cloud-sun text-[#C5A059] mr-1"></i>Climatología Enero</p>
+            <p class="text-sm font-bold text-slate-900">Máx. 16 °C / Mín. 6 °C</p>
+            <p class="text-xs text-slate-600 mt-1">Invierno suave y luminoso en Sevilla durante las horas centrales del día, con descenso térmico a primera hora de la mañana y al anochecer (regreso 19:35 h).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-400 mb-1"><i class="fa-solid fa-shirt text-[#C5A059] mr-1"></i>Vestimenta Recomendada</p>
+            <p class="text-sm font-bold text-slate-900">Casual / Informal · Libre Elección</p>
+            <p class="text-xs text-slate-600 mt-1">Vestimenta ejecutiva cómoda o casual de libre elección, con abrigo o chaqueta de entretiempo para desplazamientos exteriores.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-400 mb-1"><i class="fa-solid fa-taxi text-[#C5A059] mr-1"></i>Taxis &amp; Bus Aeropuerto SVQ</p>
+            <p class="text-sm font-bold text-slate-900">Radio Taxi Sevilla: 954 58 00 00</p>
+            <p class="text-xs text-slate-600 mt-1">Tarifa fija oficial de taxi Aeropuerto SVQ &harr; Centro (~20–25 min) o autobús urbano TUSSAM Línea EA (Especial Aeropuerto, cada 20–25 min hacia Santa Justa y Prado de San Sebastián).</p>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0F172A] mb-1">
+          Sugerencias Gastronómicas en Sevilla (2 opciones verificadas por día · Libre Elección)
+        </h3>
+        <p class="text-xs text-slate-500 mb-4">Selección orientativa con direcciones y teléfonos 100 % verificados (sin reserva ni horario asignado, a libre elección del viajero):</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 1 (12 Ene) · Opción 1</span>
+            <h4 class="font-bold text-slate-900 mt-2">El Rinconcillo</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. Gerona, 40, Casco Antiguo, 41003 Sevilla</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>954 22 31 83</p>
+            <p class="text-xs text-slate-700">Histórico restaurante y taberna sevillana con cocina tradicional andaluza y amplia bodega.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 1 (12 Ene) · Opción 2</span>
+            <h4 class="font-bold text-slate-900 mt-2">Espacio Eslava</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. Eslava, 3, Casco Antiguo, 41002 Sevilla</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>954 90 65 68</p>
+            <p class="text-xs text-slate-700">Referente gastronómico en el barrio de San Lorenzo con tapas de autor y producto local.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 2 (13 Ene) · Opción 1</span>
+            <h4 class="font-bold text-slate-900 mt-2">Pan y Circo</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. Rivero, 11, Casco Antiguo, 41004 Sevilla</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>674 81 96 52</p>
+            <p class="text-xs text-slate-700">Cocina contemporánea de mercado en pleno centro comercial y empresarial de Sevilla.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 2 (13 Ene) · Opción 2</span>
+            <h4 class="font-bold text-slate-900 mt-2">El Sella</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. Pureza, 4, 41010 Sevilla (Triana)</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>636 47 45 61</p>
+            <p class="text-xs text-slate-700">Cocina tradicional y tapas cuidadas junto al Puente de Triana, ideal para un almuerzo ejecutivo antes del vuelo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: INFORMACIÓN IMPORTANTE (NORMATIVA VIAJES PLANEA) ==================== -->
+    <section id="view-importante" class="tab-view hidden space-y-5">
+
+      <!-- TOP HEADER BANNER -->
+      <div class="bg-[#0F172A] text-white rounded-xl p-5 border-l-4 border-[#C5A059] shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#C5A059] block mb-1">Condiciones Generales y Operativas · Viajes Planea</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">Información Importante a Tener en Cuenta en Todos los Servicios Contratados</h2>
+          <p class="text-xs text-slate-300 mt-1">
+            <strong>Nota de Validez:</strong> Si usted ya ha recibido la documentación correspondiente de estos servicios en un correo anterior, por favor <strong>tenga en cuenta solamente la documentación e información actualizada</strong> facilitada en este envío.
+          </p>
+        </div>
+        <a href="tel:+34924952613" class="px-4 py-2.5 rounded-lg bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 shrink-0 self-start md:self-center">
+          <i class="fa-solid fa-headset"></i> Soporte 24h: 924 952 613
+        </a>
+      </div>
+
+      <!-- 1. VUELOS Y TRENES -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+          <i class="fa-solid fa-plane-departure text-[#0F172A]"></i>
+          <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">1. Transportes: Vuelos y Trenes</h3>
+        </div>
+        <div class="p-5 space-y-4 text-xs text-slate-700 leading-relaxed">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+              <p class="font-bold text-slate-900"><i class="fa-solid fa-ticket text-[#C5A059] mr-1.5"></i>Tarjetas de Embarque y Antelación</p>
+              <ul class="list-disc pl-4 space-y-1.5">
+                <li><strong>Envío de tarjetas de embarque:</strong> Cuando sea necesaria documentación adicional como tarjetas de embarque, se las haremos llegar entre <strong>23 y 24 horas antes</strong> de la salida del vuelo a su correo electrónico o vía WhatsApp al teléfono facilitado. Si viaja en fin de semana, le rogamos esté pendiente de su correo o teléfono.</li>
+                <li><strong>Antelación en aeropuerto:</strong> Recuerde estar en el aeropuerto con tiempo suficiente para gestiones previas al embarque. Desde <strong>Viajes Planea</strong> recomendamos llegar al menos <strong>2 horas antes</strong> de la salida del vuelo.</li>
+                <li><strong>Pasajeros Residentes:</strong> En caso de ser residente en Ceuta, Melilla, Islas Baleares o Islas Canarias, es aconsejable llevar junto con su documentación el certificado de residente.</li>
+                <li><strong>Derechos de los pasajeros:</strong> Puede consultar la normativa europea sobre derechos de embarque en <a href="https://transport.ec.europa.eu/transport-themes/passenger-rights/air_es" target="_blank" rel="noopener" class="text-blue-700 underline font-semibold">Comisión Europea · Derechos de los Pasajeros Aéreos</a>.</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+              <p class="font-bold text-slate-900"><i class="fa-solid fa-suitcase-rolling text-[#C5A059] mr-1.5"></i>Dimensiones de Equipaje de Mano y Asientos</p>
+              <div class="grid grid-cols-2 gap-2 my-2">
+                <div class="bg-white p-2.5 rounded border border-slate-200">
+                  <span class="font-bold text-[#0F172A] block"><i class="fa-solid fa-briefcase text-[#C5A059] mr-1"></i>Accesorio Personal</span>
+                  <span class="text-[11px] text-slate-600 block">Bajo el asiento delantero</span>
+                  <span class="font-mono font-bold text-[11px] text-slate-900">Máx. 40 x 30 x 15 cm</span>
+                </div>
+                <div class="bg-white p-2.5 rounded border border-slate-200">
+                  <span class="font-bold text-[#0F172A] block"><i class="fa-solid fa-suitcase text-[#C5A059] mr-1"></i>Equipaje de Cabina</span>
+                  <span class="text-[11px] text-slate-600 block">Compartimento superior</span>
+                  <span class="font-mono font-bold text-[11px] text-slate-900">Máx. 55 x 40 x 20 cm (10 kg)</span>
+                </div>
+              </div>
+              <ul class="list-disc pl-4 space-y-1.5">
+                <li><strong>Trenes:</strong> Las características del equipaje permitido aparecen detalladas en cada billete adjunto.</li>
+                <li><strong>Asignación de asientos:</strong> Salvo indicación expresa, los transportes incluyen asiento aleatorio. La selección de asiento concreto queda sujeta a disponibilidad y suplemento de la compañía.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+              <p class="font-bold mb-1"><i class="fa-solid fa-mobile-screen mr-1"></i>Nota Importante Aerolínea Ryanair (Vuelo Ida FR2205)</p>
+              <p>Si tiene vuelo confirmado con Ryanair, le informamos que su política de tarjetas de embarque exige llevar las tarjetas en <strong>formato digital</strong> emitidas desde la aplicación de Ryanair. Para facilitarle la tarea, desde Viajes Planea le adjuntamos imagen de la misma con la que podrá viajar y almacenarla en su móvil.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
+              <p class="font-bold mb-1"><i class="fa-solid fa-people-arrows mr-1"></i>Coordinación y Conexiones Locales</p>
+              <p>Si necesitan coordinar su desplazamiento con algún compañero, rogamos contacten entre ustedes directamente o con el departamento de Personas de su empresa. En caso de necesitar taxi o transporte público adicional para conexionar estación/aeropuerto con su lugar de reunión, debe contratarlo usted mismo y pasar el gasto al departamento correspondiente (recomendamos transporte público para contribuir con el medio ambiente).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. COCHES DE ALQUILER -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+          <i class="fa-solid fa-car text-[#0F172A]"></i>
+          <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">2. Coches de Alquiler: Condiciones de Recogida y Devolución</h3>
+        </div>
+        <div class="p-5 space-y-3 text-xs text-slate-700 leading-relaxed">
+          <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-950 font-medium">
+            <i class="fa-solid fa-triangle-exclamation text-[#C8102E] mr-1"></i>
+            <strong>Imprescindible en mostrador:</strong> Entregue el bono adjunto y <strong>NO contrate ningún servicio extra adicional</strong> que le puedan ofrecer en el mostrador de recogida sin previa autorización de Viajes Planea. Cualquier cargo no incluido contratado en destino <strong>no está autorizado</strong> y correrá a cargo del pasajero principal que firme el contrato.
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Documentación obligatoria:</strong> Documento de Identidad (DNI/Pasaporte) y Carné de conducir vigente con antigüedad mínima de 1 año. De no presentar esta documentación no podrá retirar el vehículo sin derecho a reembolso.</li>
+              <li><strong>Política de combustible (Lleno-Lleno):</strong> El coche se entrega con el depósito lleno y debe devolverse igualmente lleno. Recuerde guardar siempre el justificante del último repostaje.</li>
+              <li><strong>Edad mínima conductor:</strong> Sin cargo a partir de 25 años (entre 21 y 25 años puede aplicar suplemento; menores de 21 años no pueden retirar el vehículo).</li>
+            </ul>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Horarios de oficina:</strong> Recoger o devolver el vehículo fuera de los horarios establecidos en el acuerdo o fuera del horario de apertura de la oficina puede suponer un cargo adicional no incluido.</li>
+              <li><strong>Paso de fronteras:</strong> Si tiene previsto cambiar de país con el vehículo, consulte previamente las condiciones generales de la compañía (algunas lo prohíben o aplican suplemento).</li>
+              <li><strong>Conexiones desde domicilio:</strong> Si necesita transporte adicional desde su domicilio a la estación/oficina, debe contratarlo usted mismo y pasar el gasto a su empresa.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ALOJAMIENTOS, SEGUROS Y DOCUMENTACIÓN INTERNACIONAL -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-hotel text-[#0F172A]"></i>
+            <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">3. Alojamientos y Dietas</h3>
+          </div>
+          <div class="p-5 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Llegadas tardías (después de las 20:00 h):</strong> Si tiene previsto llegar al alojamiento después de las 20:00 h, es obligatorio contactar directamente con el establecimiento para informar de dicha circunstancia y mantener garantizada la habitación.</li>
+              <li><strong>Hora de salida (Check-out):</strong> La salida de todos los establecimientos es <strong>antes de las 12:00 h</strong> del día de finalización de estancia; de lo contrario, el hotel puede aplicar cargos adicionales.</li>
+              <li><strong>Comidas y cenas:</strong> En caso de necesitar servicio de comida o cena no incluido en el régimen contratado, debe contratarlo a la llegada en el establecimiento y pasar el gasto de dieta a su empresa.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-shield-heart text-[#0F172A]"></i>
+            <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">4. Seguros y Requisitos Sanitarios</h3>
+          </div>
+          <div class="p-5 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Seguros de viaje:</strong> Desde Viajes Planea siempre recomendamos y ofrecemos la contratación de seguro de viaje. Si aún no lo ha contratado, contacte con nosotros para gestionarlo.</li>
+              <li><strong>Información sanitaria y entrada a otros países:</strong> Es obligación del pasajero informarse de la documentación requerida por el país de destino antes del viaje. Puede consultar los requisitos oficiales actualizados en <a href="https://www.iatatravelcentre.com/" target="_blank" rel="noopener" class="text-blue-700 underline font-semibold">IATA Travel Centre</a>.</li>
+              <li><strong>Errores en documentación:</strong> Si detecta cualquier error en los servicios contratados, rogamos contacte urgentemente con nosotros para darle una pronta solución.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PROTOCOLO INCIDENCIAS 24H Y ENCUESTA DE SATISFACCIÓN -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+        <div class="lg:col-span-2 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <h4 class="font-extrabold text-sm text-[#0F172A] uppercase">
+            <i class="fa-solid fa-phone-volume text-[#C8102E] mr-1.5"></i>Protocolo de Incidencias en Destino (Asistencia 24h)
+          </h4>
+          <p>
+            Ante cualquier incidencia o deficiencia en los servicios contratados, el cliente debe informar inmediatamente a la agencia. <strong>Viajes Planea</strong> dispone de un servicio de <strong>asistencia 24 horas (<a href="tel:+34924952613" class="font-bold text-[#C8102E] underline">924 952 613</a>)</strong> para dar soporte en destino. Se entenderá por incidencia todo aquello que no tenga lugar de conformidad con lo pactado. En caso de no notificar la incidencia acaecida en destino, Viajes Planea no asumirá responsabilidad alguna sobre la misma.
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-2">
+          <p class="font-bold text-xs text-[#0F172A]">Tu opinión nos ayuda a mejorar</p>
+          <p class="text-[11px] text-slate-600">Comparte tu experiencia con el servicio de Viajes Planea en menos de 2 minutos.</p>
+          <a href="mailto:planea@viajesplanea.com?subject=Valoracion%20Servicio%20Viajes%20Planea%20-%20Sevilla%20Lara%20Manyes" class="inline-block px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-[#C5A059] text-xs font-extrabold uppercase tracking-wider transition">
+            Valorar Servicio <i class="fa-solid fa-star ml-1"></i>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 6: ASISTENTE PLANIA ==================== -->
+    <section id="view-plania" class="tab-view hidden">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden max-w-4xl mx-auto">
+        <div class="bg-[#0F172A] text-white p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#C5A059] text-[#0F172A] flex items-center justify-center font-extrabold text-lg">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base">PlanIA · Concierge Corporativo Offline</h3>
+              <p class="text-xs text-slate-300">Consulta localizadores, horarios, equipaje, restaurantes en Sevilla o normativa de viaje</p>
+            </div>
+          </div>
+          <button onclick="toggleTts()" id="tts-toggle-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold hover:bg-slate-700">
+            <i class="fa-solid fa-volume-high text-[#C5A059] mr-1"></i> Voz: Activa
+          </button>
+        </div>
+
+        <div id="chat-messages" class="p-4 h-80 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm max-w-[85%]">
+            <p class="font-bold text-xs text-[#0F172A] mb-1">PlanIA · Viajes Planea</p>
+            <p class="text-slate-700 text-xs leading-relaxed">
+              Hola, Lara. Tengo cargados tus vuelos confirmados entre Valencia y Sevilla (Ryanair FR2205 el 12 de enero de 2027 e Iberia / Air Nostrum IB2393 el 13 de enero de 2027), tus localizadores, políticas de equipaje y sugerencias en Sevilla. ¿Qué necesitas consultar?
+            </p>
+          </div>
+        </div>
+
+        <div class="px-4 py-2 bg-slate-100 border-t border-slate-200 flex flex-wrap gap-1.5">
+          <button onclick="askPlanIA('Localizadores y horarios de mis vuelos')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Localizadores y horarios</button>
+          <button onclick="askPlanIA('Que equipaje llevo en Ryanair e Iberia')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Equipaje permitido</button>
+          <button onclick="askPlanIA('Como ir del aeropuerto de Sevilla al centro')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Traslado aeropuerto SVQ</button>
+          <button onclick="askPlanIA('Restaurantes recomendados en Sevilla')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Restaurantes Sevilla</button>
+          <button onclick="askPlanIA('Normas tarjeta embarque Ryanair')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Nota Ryanair</button>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+          <input type="text" id="chat-input" placeholder="Ej: ¿Cuál es mi localizador de vuelta con Iberia o mi número de billete?" class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0F172A]" />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800">
+            Consultar <i class="fa-solid fa-paper-plane ml-1"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: DIETAS & LOGÍSTICA ==================== -->
+    <section id="view-gastos" class="tab-view hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-extrabold text-base text-[#0F172A]">
+            <i class="fa-solid fa-calculator text-[#C5A059] mr-2"></i>Calculadora de Gastos Directos Justificables
+          </h3>
+          <p class="text-xs text-slate-500">Control de gastos directos del viaje con ticket o factura para liquidación a tu empresa (sin cálculo de kilometraje).</p>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Manutención / Comidas (€)</label>
+              <input type="number" step="0.5" id="calc-meals" value="45" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">Almuerzos / cenas en Sevilla</span>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Taxis / Transporte Público (€)</label>
+              <input type="number" step="0.5" id="calc-taxis" value="50" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">Ref: Taxi SVQ &harr; Centro (~25 € / trayecto)</span>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Peajes / Parking (€)</label>
+              <input type="number" step="0.5" id="calc-tolls" value="0" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">Parking aeropuerto VLC si aplica</span>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Combustible Rent-a-Car (€)</label>
+              <input type="number" step="0.5" id="calc-fuel" value="0" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">No aplica (sin coche de alquiler)</span>
+            </div>
+          </div>
+          <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-bold">Total Gastos Directos Estimados</p>
+              <p class="text-[11px] text-slate-400">Manutención + Taxis/Transporte + Peajes/Parking + Combustible</p>
+            </div>
+            <p id="calc-total" class="text-2xl font-extrabold text-[#C5A059]">95,00 €</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3 flex flex-col justify-between">
+          <div class="space-y-3">
+            <h3 class="font-extrabold text-base text-[#0F172A]">
+              <i class="fa-solid fa-file-invoice-dollar text-[#C5A059] mr-2"></i>Resumen de Servicios Contratados (PVP)
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Por política de confidencialidad comercial de <strong>Viajes Planea</strong>, los importes netos de proveedor no se muestran en este dossier. El desglose económico PVP se facilitará tras la validación del departamento de administración/facturación.
+            </p>
+            <div class="divide-y divide-slate-200 text-xs pt-1">
+              <div class="py-2 flex justify-between">
+                <span>Vuelo Ida Ryanair FR2205 (VLC &rarr; SVQ · 12/01/2027 · Tarifa Regular)</span>
+                <span class="font-semibold text-slate-500">Confirmado · Según PVP</span>
+              </div>
+              <div class="py-2 flex justify-between">
+                <span>Vuelo Vuelta Iberia / Air Nostrum IB2393 (SVQ &rarr; VLC · 13/01/2027)</span>
+                <span class="font-semibold text-slate-500">Emitido · Según PVP</span>
+              </div>
+              <div class="py-2 flex justify-between">
+                <span>Alojamiento y Traslados en Sevilla</span>
+                <span class="font-semibold text-amber-700">No incluidos en este expediente</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600">
+            <i class="fa-solid fa-circle-info text-[#C5A059] mr-1"></i>Para solicitar factura desglosada o añadir importes PVP al dossier, contactar con <strong>planea@viajesplanea.com</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: ASISTENCIA & COBERTURAS ==================== -->
+    <section id="view-seguro" class="tab-view hidden space-y-5">
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-900">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i>Nota de Auditoría de Seguros:</strong> No se ha adjuntado póliza de asistencia en viaje independiente en este lote documental. Los desplazamientos aéreos cuentan con las coberturas obligatorias de transporte aéreo (Reglamento CE 261/2004 y Convenio de Montreal). Desde Viajes Planea recomendamos siempre la contratación de seguro de viaje.
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs">
+          <h3 class="font-bold text-sm text-[#0F172A]"><i class="fa-solid fa-plane text-[#C5A059] mr-1.5"></i>Cobertura Aérea · Vuelo Ida Ryanair (FR2205)</h3>
+          <p><strong>Localizador:</strong> <code class="bg-slate-100 px-1">H25C2P</code> · <strong>Ruta:</strong> Valencia (VLC) &rarr; Sevilla (SVQ)</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700 pt-1">
+            <li>Sujeto al Reglamento (CE) n.º 261/2004 sobre derechos de los pasajeros aéreos y al Convenio de Montreal para responsabilidad sobre equipaje.</li>
+            <li>Tarifa <strong>Regular</strong>: incluye embarque prioritario, 2 piezas de equipaje de mano y asiento reservado.</li>
+            <li><strong>Recordatorio operativo:</strong> Es obligatorio presentar la tarjeta de embarque en formato digital desde la app de Ryanair junto con el DNI vigente.</li>
+          </ul>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs">
+          <h3 class="font-bold text-sm text-[#0F172A]"><i class="fa-solid fa-plane text-[#C5A059] mr-1.5"></i>Cobertura Aérea · Vuelo Vuelta Iberia / Air Nostrum (IB2393)</h3>
+          <p><strong>Localizador:</strong> <code class="bg-slate-100 px-1">LBZ9Q</code> · <strong>Billete:</strong> <code class="bg-slate-100 px-1">075 2116807793</code></p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700 pt-1">
+            <li>Operado por Air Nostrum bajo código Iberia (IB2393), sujeto al Reglamento (CE) n.º 261/2004 y Convenio de Montreal.</li>
+            <li>Tarifa <strong>Economy (A)</strong>: 0 maletas facturadas; incluye equipaje de mano en cabina.</li>
+            <li><strong>Reconfirmación:</strong> Reconfirmar horario 24 horas antes de la salida a través de Iberia o contactando con Viajes Planea (<a href="tel:+34924952613" class="underline font-semibold">924 952 613</a>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 9: TARIFAS & EQUIPAJE ==================== -->
+    <section id="view-condiciones" class="tab-view hidden space-y-4">
+      <div class="bg-slate-900 text-white p-4 rounded-xl flex items-center gap-3 text-xs">
+        <i class="fa-solid fa-suitcase-rolling text-[#C5A059] text-lg"></i>
+        <p><strong>Estándar Corporativo Viajes Planea:</strong> En ambos trayectos aéreos está garantizado el <strong>equipaje de mano en cabina (accesorio personal bajo asiento + maleta de cabina hasta 10 kg)</strong> sin facturación en bodega.</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+          <h3 class="font-bold text-base text-[#0F172A]">Condiciones Tarifarias y Política de Equipaje por Proveedor</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200">
+                <th class="py-3 px-4">Proveedor / Trayecto</th>
+                <th class="py-3 px-4">Viajera</th>
+                <th class="py-3 px-4">Tarifa / Flexibilidad</th>
+                <th class="py-3 px-4">Equipaje Incluido</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-3 px-4 font-bold">Ryanair FR2205 (VLC &rarr; SVQ · 12/01/2027)</td>
+                <td class="py-3 px-4">Lara María Manyes Font</td>
+                <td class="py-3 px-4 text-emerald-700 font-semibold">Tarifa Regular (Prioridad + Asiento reservado)</td>
+                <td class="py-3 px-4"><strong>2 piezas de equipaje de mano:</strong> 1 maleta de cabina en compartimento superior (55x40x20 cm, máx. 10 kg) + 1 bolso personal bajo asiento (40x30x20 cm).</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">Iberia / Air Nostrum IB2393 (SVQ &rarr; VLC · 13/01/2027)</td>
+                <td class="py-3 px-4">Lara María Manyes Font</td>
+                <td class="py-3 px-4 text-amber-800 font-semibold">Economy (A) · Billete 075 2116807793</td>
+                <td class="py-3 px-4"><strong>0 piezas facturadas.</strong> Incluye equipaje de mano en cabina: 1 maleta cabina (55x40x20 cm, máx. 10 kg) + 1 accesorio personal (40x30x15 cm).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 10: APP OFFLINE (PWA) ==================== -->
+    <section id="view-pwa" class="tab-view hidden">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm max-w-2xl mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-[#0F172A] text-[#C5A059] flex items-center justify-center text-2xl mx-auto shadow">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-[#0F172A]">Guardar Dossier en el Móvil (Modo Sin Conexión)</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Este archivo HTML es autocontenido. Puedes guardarlo en la pantalla de inicio de tu teléfono para consultar tus localizadores (H25C2P y LBZ9Q), horarios y direcciones sin cobertura durante el vuelo.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="font-bold text-slate-900 mb-1.5"><i class="fa-brands fa-apple mr-1"></i> iPhone / iPad (Safari)</p>
+            <ol class="list-decimal pl-4 space-y-1 text-slate-600">
+              <li>Abre este archivo en <strong>Safari</strong>.</li>
+              <li>Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</li>
+              <li>Selecciona <strong>"Añadir a pantalla de inicio"</strong>.</li>
+            </ol>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="font-bold text-slate-900 mb-1.5"><i class="fa-brands fa-android mr-1 text-emerald-600"></i> Android / PC (Chrome)</p>
+            <ol class="list-decimal pl-4 space-y-1 text-slate-600">
+              <li>Abre este archivo en <strong>Google Chrome</strong>.</li>
+              <li>Pulsa el menú de los <strong>tres puntos (&#8942;)</strong> arriba a la derecha.</li>
+              <li>Pulsa <strong>"Añadir a pantalla de inicio"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 border-t border-slate-200 mt-10">
+    Viajes Planea · Calle Héroes de Cascorro, 5 · 06004 Badajoz · Asistencia 24h: 924 952 613 · planea@viajesplanea.com
+  </footer>
+
+  <!-- PWA MODAL -->
+  <div id="pwa-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-[#0F172A]">Acceso Rápido en Móvil</h3>
+        <button onclick="closePwaModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">En iOS Safari pulsa <strong>Compartir &rarr; Añadir a pantalla de inicio</strong>. En Android Chrome pulsa <strong>Menú (&#8942;) &rarr; Instalar aplicación</strong>.</p>
+      <button onclick="closePwaModal()" class="w-full py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STRUCTURED CORPORATE DATA ====================
+    const TRAVELERS = [
+      {
+        id: 'LARA',
+        name: 'Lara María Manyes Font',
+        role: 'Ejecutiva · Viajera Única',
+        arrival: '12/01/2027 · 10:25 VLC -> 11:40 SVQ (Ryanair FR2205, Loc. H25C2P · Tarifa Regular: Prioridad + 2 piezas mano + asiento reservado)',
+        transfer: 'Sin traslado privado ni alojamiento en envío. Conexión Aeropuerto SVQ <-> Sevilla Centro por cuenta del viajero (Taxi ~20–25 min o Bus TUSSAM Línea EA).',
+        departure: '13/01/2027 · 19:35 SVQ -> 20:50 VLC (Iberia / Air Nostrum IB2393, Loc. LBZ9Q, Billete 075 2116807793 · Economy A, 0 facturadas + cabina)'
+      }
+    ];
+
+    const TRANSPORT_CARDS = [
+      {
+        paxIds: ['LARA'],
+        type: 'VUELO IDA · RYANAIR',
+        badge: 'Martes 12 Enero 2027 · VLC -> SVQ',
+        title: 'Ryanair FR2205 · Valencia a Sevilla',
+        details: [
+          '<strong>Pasajera:</strong> Lara María Manyes Font · Estado: <strong>CONFIRMADO</strong>.',
+          '<strong>Localizador (PNR):</strong> <code>H25C2P</code> · Horario: <strong>10:25 h (VLC) &rarr; 11:40 h (SVQ)</strong>.',
+          '<strong>Tarifa Regular incluida:</strong> Prioridad &amp; 2 piezas de equipaje de mano (trolley 55x40x20 cm máx. 10 kg + bolso bajo asiento 40x30x20 cm) + asiento reservado.',
+          '<strong>Aviso embarque Ryanair:</strong> Tarjeta de embarque obligatoria en formato digital desde la app de Ryanair (Viajes Planea envía imagen 23–24 h antes). Presentación recomendada: 08:25 h en VLC.'
+        ]
+      },
+      {
+        paxIds: ['LARA'],
+        type: 'VUELO VUELTA · IBERIA / AIR NOSTRUM',
+        badge: 'Miércoles 13 Enero 2027 · SVQ -> VLC',
+        title: 'Iberia IB2393 (Op. Air Nostrum) · Sevilla a Valencia',
+        details: [
+          '<strong>Pasajera:</strong> Lara María Manyes Font · Estado: <strong>EMITIDA</strong>.',
+          '<strong>Localizador:</strong> <code>LBZ9Q</code> · <strong>N.º Billete:</strong> <code>075 2116807793</code>.',
+          '<strong>Horario:</strong> <strong>19:35 h (SVQ) &rarr; 20:50 h (VLC)</strong> · Duración: 1h 15m.',
+          '<strong>Tarifa Economy (A):</strong> 0 maletas facturadas; incluye equipaje de mano en cabina (trolley 55x40x20 cm máx. 10 kg + accesorio personal 40x30x15 cm). Presentación recomendada en SVQ: 17:35 h.'
+        ]
+      }
+    ];
+
+    const ITINERARY_DAYS = [
+      {
+        id: 'day-1',
+        dayLabel: 'DÍA 1 · MARTES 12 ENERO 2027',
+        subtitle: 'Desplazamiento Aéreo Valencia (VLC) -> Sevilla (SVQ) y Jornada en Destino',
+        events: [
+          { time: '08:25 (Rec.)', pax: ['LARA'], badge: 'AEROPUERTO', title: 'Presentación recomendada en Aeropuerto de Valencia (VLC)', desc: 'Antelación mínima recomendada de 2 horas para control de seguridad y embarque. Llevar DNI vigente y tarjeta de embarque digital Ryanair.' },
+          { time: '10:25 – 11:40', pax: ['LARA'], badge: 'VUELO', title: 'Vuelo Valencia (VLC) -> Sevilla (SVQ) · Ryanair FR2205', desc: 'Lara María Manyes Font · Localizador H25C2P · Tarifa Regular (Prioridad + 2 piezas de equipaje de mano + asiento reservado).' },
+          { time: '11:55 (Rec.)', pax: ['LARA'], badge: 'TAXI RECOMENDADO', title: 'Traslado Aeropuerto de Sevilla (SVQ) -> Centro / Reunión / Hotel', desc: 'Sin transfer contratado: recomendamos Taxi (Radio Taxi Sevilla: 954 58 00 00, tarifa fija ~20–25 min) o autobús urbano TUSSAM Línea EA, pasando el gasto a su empresa.' },
+          { time: 'Tarde', pax: ['LARA'], badge: 'AGENDA', title: 'Agenda Corporativa en Sevilla & Alojamiento', desc: 'Nota de auditoría: No figura bono de hotel en este lote documental. Si dispone de reserva directa, recordar check-in con DNI y avisar al establecimiento si llega después de las 20:00 h.' }
+        ]
+      },
+      {
+        id: 'day-2',
+        dayLabel: 'DÍA 2 · MIÉRCOLES 13 ENERO 2027',
+        subtitle: 'Jornada de Trabajo en Sevilla y Vuelo de Regreso a Valencia (VLC)',
+        events: [
+          { time: 'Antes 12:00', pax: ['LARA'], badge: 'HOTEL CHECK-OUT', title: 'Salida del Alojamiento en Sevilla (si aplica)', desc: 'En caso de pernoctar en hotel en Sevilla, realizar el check-out antes de las 12:00 h para evitar cargos adicionales.' },
+          { time: '10:00 – 16:45', pax: ['LARA'], badge: 'AGENDA', title: 'Jornada Corporativa en Sevilla', desc: 'Bloque disponible para reuniones profesionales en Sevilla.' },
+          { time: '17:00 (Rec.)', pax: ['LARA'], badge: 'TAXI RECOMENDADO', title: 'Traslado Sevilla Centro -> Aeropuerto de Sevilla (SVQ)', desc: 'Salida recomendada con margen suficiente para llegar 2 horas antes del vuelo (17:35 h) mediante Taxi o Bus TUSSAM Línea EA.' },
+          { time: '19:35 – 20:50', pax: ['LARA'], badge: 'VUELO', title: 'Vuelo Sevilla (SVQ) -> Valencia (VLC) · Iberia IB2393 (Air Nostrum)', desc: 'Lara María Manyes Font · Localizador LBZ9Q · Billete 075 2116807793 · Economy (A), equipaje de mano en cabina.' }
+        ]
+      }
+    ];
+
+    // ==================== VERIFIED COORDINATES ====================
+    const MAP_POINTS = [
+      {
+        name: 'Aeropuerto de Sevilla (SVQ · San Pablo)',
+        cat: 'TRANSPORTE',
+        lat: 37.41800,
+        lng: -5.89310,
+        address: 'A-4, Km. 532, 41020 Sevilla · Tel. 913 21 10 00',
+        desc: 'Llegada FR2205 (12/01 11:40 h) y Salida IB2393 (13/01 19:35 h)'
+      },
+      {
+        name: 'El Rinconcillo (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 37.39245,
+        lng: -5.98715,
+        address: 'C. Gerona, 40, Casco Antiguo, 41003 Sevilla · Tel. 954 22 31 83',
+        desc: 'Día 1 · Opción 1 · Cocina tradicional sevillana y bodega histórica'
+      },
+      {
+        name: 'Espacio Eslava (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 37.39765,
+        lng: -5.99610,
+        address: 'C. Eslava, 3, Casco Antiguo, 41002 Sevilla · Tel. 954 90 65 68',
+        desc: 'Día 1 · Opción 2 · Tapas de autor en barrio de San Lorenzo'
+      },
+      {
+        name: 'Pan y Circo (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 37.39130,
+        lng: -5.99365,
+        address: 'C. Rivero, 11, Casco Antiguo, 41004 Sevilla · Tel. 674 81 96 52',
+        desc: 'Día 2 · Opción 1 · Cocina contemporánea de mercado en el centro'
+      },
+      {
+        name: 'El Sella (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 37.38495,
+        lng: -6.00120,
+        address: 'C. Pureza, 4, 41010 Sevilla (Triana) · Tel. 636 47 45 61',
+        desc: 'Día 2 · Opción 2 · Cocina tradicional y tapas junto al Puente de Triana'
+      },
+      {
+        name: 'Aeropuerto de Valencia (VLC · Manises)',
+        cat: 'TRANSPORTE',
+        lat: 39.48930,
+        lng: -0.48160,
+        address: 'Carretera del Aeropuerto, s/n, 46940 Manises, Valencia · Tel. 913 21 10 00',
+        desc: 'Salida FR2205 (12/01 10:25 h) y Llegada IB2393 (13/01 20:50 h)'
+      }
+    ];
+
+    // ==================== STATE & RENDER ====================
+    let mapInstance = null;
+    let mapMarkers = [];
+    let mapRetryCount = 0;
+    let ttsEnabled = true;
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+      } else {
+        openPwaModal();
+      }
+    }
+
+    function renderAll() {
+      const roomingEl = document.getElementById('hotel-rooming-list');
+      roomingEl.innerHTML = TRAVELERS.map(t => `
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span><i class="fa-solid fa-user-tie text-[#C5A059] mr-1.5"></i><strong>${t.name}</strong></span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded bg-[#0F172A] text-white font-semibold">Ida: FR2205 (Loc. H25C2P) · Vuelta: IB2393 (Loc. LBZ9Q)</span>
+        </div>
+      `).join('');
+
+      const tbodyEl = document.getElementById('matrix-tbody');
+      tbodyEl.innerHTML = TRAVELERS.map(t => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-bold text-[#0F172A]">
+            ${t.name}
+            <span class="block text-[11px] font-normal text-slate-500">${t.role}</span>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-700">${t.arrival}</td>
+          <td class="py-3 px-4 text-xs text-slate-700">${t.transfer}</td>
+          <td class="py-3 px-4 text-xs text-slate-700">${t.departure}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('transport-cards-grid').innerHTML = TRANSPORT_CARDS.map(c => `
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#0F172A] text-[#C5A059]">${c.type}</span>
+            <span class="text-xs font-semibold text-slate-500">${c.badge}</span>
+          </div>
+          <h4 class="font-bold text-base text-slate-900">${c.title}</h4>
+          <ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+            ${c.details.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      const itinEl = document.getElementById('itinerary-container');
+      itinEl.innerHTML = ITINERARY_DAYS.map(day => `
+        <div id="${day.id}" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-[#0F172A] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm tracking-wide text-[#C5A059]">${day.dayLabel}</h3>
+            <span class="text-xs text-slate-300">${day.subtitle}</span>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${day.events.map(ev => `
+              <div class="p-4 flex flex-col sm:flex-row sm:items-start gap-3 hover:bg-slate-50">
+                <div class="sm:w-32 shrink-0">
+                  <span class="inline-block font-mono text-xs font-bold bg-slate-100 text-slate-900 px-2.5 py-1 rounded">${ev.time}</span>
+                </div>
+                <div class="flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">${ev.badge}</span>
+                    <h4 class="font-bold text-sm text-slate-900">${ev.title}</h4>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed">${ev.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== TABS & MAP (ESRI ARCGIS LOCAL-SAFE) ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'text-white');
+        if (btn.id === 'tab-importante') {
+          btn.classList.add('text-[#C8102E]');
+        } else {
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-slate-600', 'text-[#C8102E]');
+
+      if (tabName === 'mapa') {
+        setTimeout(() => initMap(), 150);
+        setTimeout(() => { if (mapInstance) mapInstance.invalidateSize(true); }, 450);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToDay(dayId) {
+      const el = document.getElementById(dayId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        if (mapRetryCount < 6) {
+          mapRetryCount++;
+          setTimeout(initMap, 200);
+        }
+        return;
+      }
+      if (!mapInstance) {
+        mapInstance = L.map('corporate-map').setView([37.3950, -5.9750], 12);
+        const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        }).addTo(mapInstance);
+        const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        });
+        const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        });
+        L.control.layers({ 'Callejero Esri': street, 'Topográfico': topo, 'Satélite': sat }, null, { position: 'topright' }).addTo(mapInstance);
+        filterMapMarkers('ALL');
+        window.addEventListener('resize', () => {
+          if (mapInstance) mapInstance.invalidateSize(true);
+        });
+      }
+      setTimeout(() => mapInstance.invalidateSize(true), 150);
+    }
+
+    function filterMapMarkers(cat) {
+      if (!mapInstance) return;
+      mapMarkers.forEach(m => { if (m) mapInstance.removeLayer(m); });
+      mapMarkers = [];
+
+      const pts = cat === 'ALL' ? MAP_POINTS : MAP_POINTS.filter(p => p.cat === cat);
+      const listEl = document.getElementById('map-points-list');
+      listEl.innerHTML = '';
+      const boundsCoords = [];
+
+      pts.forEach((pt, idx) => {
+        const color = pt.cat === 'TRANSPORTE' ? '#1D4ED8' : '#C8102E';
+        const iconHtml = `<div style="background:${color};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);font-size:12px;"><i class="fa-solid fa-location-dot"></i></div>`;
+        const marker = L.marker([pt.lat, pt.lng], {
+          icon: L.divIcon({ className: 'leaflet-div-icon', html: iconHtml, iconSize: [30, 30], iconAnchor: [15, 15] })
+        }).addTo(mapInstance).bindPopup(`<strong>${pt.name}</strong><br><span style="font-size:11px;color:#475569;">${pt.address}</span><br><span style="font-size:12px;">${pt.desc}</span>`);
+        mapMarkers.push(marker);
+        boundsCoords.push([pt.lat, pt.lng]);
+
+        const item = document.createElement('div');
+        item.className = 'p-3 rounded-lg border border-slate-200 hover:border-[#0F172A] cursor-pointer transition';
+        item.innerHTML = `<p class="font-bold text-xs text-[#0F172A]">${pt.name}</p><p class="text-[11px] font-semibold text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>${pt.address}</p><p class="text-[11px] text-slate-500 mt-0.5">${pt.desc}</p>`;
+        item.onclick = () => focusMapByIndex(idx);
+        listEl.appendChild(item);
+      });
+
+      const sevillaBounds = pts.filter(p => p.lat < 38.0).map(p => [p.lat, p.lng]);
+      if (cat === 'ALL' && sevillaBounds.length > 1) {
+        mapInstance.fitBounds(L.latLngBounds(sevillaBounds), { padding: [40, 40], maxZoom: 13 });
+      } else if (boundsCoords.length > 1) {
+        mapInstance.fitBounds(L.latLngBounds(boundsCoords), { padding: [40, 40], maxZoom: 13 });
+      } else if (boundsCoords.length === 1) {
+        mapInstance.setView(boundsCoords[0], 15);
+      }
+    }
+
+    function focusMapByIndex(idx) {
+      const marker = mapMarkers[idx];
+      if (!marker || !mapInstance) return;
+      mapInstance.flyTo(marker.getLatLng(), 15, { animate: true, duration: 0.8 });
+      marker.openPopup();
+    }
+
+    // ==================== PLANIA ASSISTANT & TTS (DYNAMIC ARRAYS) ====================
+    function toggleTts() {
+      ttsEnabled = !ttsEnabled;
+      document.getElementById('tts-toggle-btn').innerHTML = ttsEnabled
+        ? '<i class="fa-solid fa-volume-high text-[#C5A059] mr-1"></i> Voz: Activa'
+        : '<i class="fa-solid fa-volume-xmark text-slate-400 mr-1"></i> Voz: Silenciada';
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-ES';
+      const voices = window.speechSynthesis.getVoices();
+      const femaleEs = voices.find(v => v.lang.startsWith('es') && /helena|laura|monica|elvira|lucia|female/i.test(v.name))
+        || voices.find(v => v.lang.startsWith('es'));
+      if (femaleEs) utter.voice = femaleEs;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askPlanIA(q);
+    }
+
+    function askPlanIA(question) {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="bg-[#0F172A] text-white rounded-xl p-3 max-w-[80%] ml-auto text-xs">${question}</div>`;
+
+      const q = question.toLowerCase();
+      const traveler = TRAVELERS[0];
+      const diningPoints = MAP_POINTS.filter(p => p.cat === 'DINING');
+      let reply = `Resumen para ${traveler.name}: Ida ${traveler.arrival}. Vuelta ${traveler.departure}. Para asistencia inmediata puedes llamar al 924 952 613.`;
+
+      if (q.includes('localizador') || q.includes('horario') || q.includes('vuelo') || q.includes('billete') || q.includes('iberia')) {
+        reply = `Tus vuelos confirmados son: Ida el martes 12 de enero de 2027 con Ryanair vuelo FR2205 de Valencia (10:25) a Sevilla (11:40) con localizador H25C2P; y vuelta el miércoles 13 de enero de 2027 con Iberia / Air Nostrum vuelo IB2393 de Sevilla (19:35) a Valencia (20:50) con localizador LBZ9Q y billete número 075 2116807793.`;
+      } else if (q.includes('equipaje') || q.includes('maleta') || q.includes('cabina')) {
+        reply = `En la ida con Ryanair (tarifa Regular) tienes incluidas 2 piezas de equipaje de mano: maleta de cabina de hasta 10 kg (55x40x20 cm) y bolso bajo el asiento (40x30x20 cm). En la vuelta con Iberia / Air Nostrum (tarifa Economy A) llevas 0 maletas facturadas y equipaje de mano en cabina.`;
+      } else if (q.includes('ryanair') || q.includes('embarque') || q.includes('digital')) {
+        reply = `Para tu vuelo de ida FR2205 con Ryanair es obligatorio llevar la tarjeta de embarque en formato digital desde la app de Ryanair. Viajes Planea te la enviará entre 23 y 24 horas antes del vuelo. Recuerda llegar al aeropuerto 2 horas antes (08:25 h).`;
+      } else if (q.includes('aeropuerto') || q.includes('taxi') || q.includes('svq') || q.includes('traslado')) {
+        reply = `${traveler.transfer} Puedes contactar con Radio Taxi Sevilla en el teléfono 954 58 00 00 o tomar el autobús urbano TUSSAM Línea EA.`;
+      } else if (q.includes('restaurante') || q.includes('comer') || q.includes('cenar') || q.includes('sevilla')) {
+        const names = diningPoints.map(p => `${p.name} (${p.address})`).join('; ');
+        reply = `Sugerencias gastronómicas verificadas en Sevilla a libre elección: ${names}.`;
+      } else if (q.includes('hotel') || q.includes('alojamiento')) {
+        reply = `En la documentación recibida no consta reserva de hotel en Sevilla. Si tienes reserva directa, recuerda presentar tu DNI en recepción, avisar al hotel si llegas después de las 20:00 h y hacer el check-out antes de las 12:00 h.`;
+      }
+
+      box.innerHTML += `<div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm max-w-[85%] text-xs text-slate-800"><strong class="text-[#0F172A] block mb-1">PlanIA · Viajes Planea</strong>${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+      speakText(reply);
+    }
+
+    // ==================== EXPENSE CALCULATOR (4 DIRECT EXPENSES ONLY) ====================
+    function recalcExpenses() {
+      const meals = parseFloat(document.getElementById('calc-meals').value) || 0;
+      const taxis = parseFloat(document.getElementById('calc-taxis').value) || 0;
+      const tolls = parseFloat(document.getElementById('calc-tolls').value) || 0;
+      const fuel = parseFloat(document.getElementById('calc-fuel').value) || 0;
+      const total = meals + taxis + tolls + fuel;
+      document.getElementById('calc-total').textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function openPwaModal() {
+      const m = document.getElementById('pwa-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closePwaModal() {
+      const m = document.getElementById('pwa-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Dynamic PWA Manifest
+    (function injectManifest() {
+      const manifest = {
+        name: 'Dossier Corporativo · Sevilla Enero 2027 | Viajes Planea',
+        short_name: 'Planea Sevilla',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0F172A',
+        theme_color: '#0F172A'
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
