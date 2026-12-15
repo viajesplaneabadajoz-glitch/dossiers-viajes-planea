@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossier Corporativo · Madrid Diciembre 2026 · Hotel Elba Madrid Alcalá | Viajes Planea</title>
+  <meta name="theme-color" content="#0F172A" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0F172A;
+      --slate: #1E293B;
+      --gold: #C5A059;
+      --crimson: #C8102E;
+      --bg: #F8FAFC;
+    }
+    body, * {
+      font-family: 'Calibri', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: var(--bg);
+      color: #1E293B;
+    }
+    .leaflet-div-icon {
+      background: transparent !important;
+      border: none !important;
+    }
+    #corporate-map {
+      width: 100%;
+      height: 480px;
+      min-height: 440px;
+      z-index: 10;
+    }
+    .tab-btn.active {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--gold);
+    }
+    .pax-pill.active {
+      background-color: var(--gold);
+      color: #0F172A;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(197, 160, 89, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- TOP EXECUTIVE HEADER -->
+  <header class="bg-[#0F172A] text-white border-b-4 border-[#C5A059] shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-3 mb-1">
+          <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-[#C5A059] text-[#0F172A] rounded">Viajes Planea · Corporate</span>
+          <span class="text-xs text-slate-300"><i class="fa-regular fa-calendar mr-1"></i>16 – 17 Diciembre 2026</span>
+          <span class="text-xs text-slate-300"><i class="fa-solid fa-location-dot mr-1 text-[#C5A059]"></i>Madrid, España (Calle de Alcalá, 476)</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Dossier Logístico &amp; Alojamiento Ejecutivo · Madrid 2026
+        </h1>
+        <p class="text-sm text-slate-300 mt-0.5">
+          3 Ejecutivos (Pascual David Peñarrocha, Miguel Ángel Lucas, Luis Felipe Otamendi) · Hotel Elba Madrid Alcalá (3 DUI + Desayuno + 2 Plazas Parking)
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-mobile-screen-button text-[#C5A059]"></i> Instalar App (PWA)
+        </button>
+        <a href="tel:+34924952613" class="px-3.5 py-2 rounded-lg bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 shadow transition">
+          <i class="fa-solid fa-phone-volume"></i> Asistencia 24h Planea: 924 952 613
+        </a>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE PAX FILTER BAR -->
+    <div class="bg-[#1E293B] border-t border-slate-700/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-bold shrink-0 mr-1">
+          <i class="fa-solid fa-user-tie mr-1 text-[#C5A059]"></i>Vista Viajero:
+        </span>
+        <button onclick="setPaxFilter('ALL')" data-pax="ALL" class="pax-pill active px-3 py-1 rounded-full text-xs bg-slate-700 text-slate-200 hover:bg-slate-600 transition shrink-0">
+          Todos (3 PAX)
+        </button>
+        <button onclick="setPaxFilter('PASCUAL')" data-pax="PASCUAL" class="pax-pill px-3 py-1 rounded-full text-xs bg-slate-700 text-slate-200 hover:bg-slate-600 transition shrink-0">
+          Pascual David Peñarrocha
+        </button>
+        <button onclick="setPaxFilter('MIGUEL')" data-pax="MIGUEL" class="pax-pill px-3 py-1 rounded-full text-xs bg-slate-700 text-slate-200 hover:bg-slate-600 transition shrink-0">
+          Miguel Ángel Lucas
+        </button>
+        <button onclick="setPaxFilter('LUIS')" data-pax="LUIS" class="pax-pill px-3 py-1 rounded-full text-xs bg-slate-700 text-slate-200 hover:bg-slate-600 transition shrink-0">
+          Luis Felipe Otamendi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE FILTER INDICATOR -->
+  <div id="active-filter-banner" class="hidden bg-amber-100 border-b border-amber-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between text-xs text-amber-950">
+      <span><i class="fa-solid fa-filter mr-1.5 text-amber-700"></i>Mostrando vista filtrada para: <strong id="active-filter-name"></strong></span>
+      <button onclick="setPaxFilter('ALL')" class="font-bold underline hover:text-amber-800">Ver todos los viajeros (3 PAX)</button>
+    </div>
+  </div>
+
+  <!-- STICKY NAVIGATION TABS (10 CORPORATE VIEWS) -->
+  <nav class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('resumen')" id="tab-resumen" class="tab-btn active px-3.5 py-3.5 text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-clipboard-check text-[#C5A059]"></i> 1. Resumen &amp; Auditoría
+      </button>
+      <button onclick="switchTab('itinerario')" id="tab-itinerario" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-timeline text-[#C5A059]"></i> 2. Cronograma Diario
+      </button>
+      <button onclick="switchTab('mapa')" id="tab-mapa" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-map-location-dot text-[#C5A059]"></i> 3. Mapa Operativo
+      </button>
+      <button onclick="switchTab('sede')" id="tab-sede" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-building-user text-[#C5A059]"></i> 4. Guía Ejecutiva
+      </button>
+      <button onclick="switchTab('importante')" id="tab-importante" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-bold text-[#C8102E] hover:text-red-800 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-circle-exclamation text-[#C8102E]"></i> 5. Información Importante
+      </button>
+      <button onclick="switchTab('plania')" id="tab-plania" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-headset text-[#C5A059]"></i> 6. Asistente PlanIA
+      </button>
+      <button onclick="switchTab('gastos')" id="tab-gastos" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-calculator text-[#C5A059]"></i> 7. Dietas &amp; Logística
+      </button>
+      <button onclick="switchTab('seguro')" id="tab-seguro" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-shield-halved text-[#C5A059]"></i> 8. Asistencia &amp; Coberturas
+      </button>
+      <button onclick="switchTab('condiciones')" id="tab-condiciones" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-file-contract text-[#C5A059]"></i> 9. Tarifas &amp; Equipaje
+      </button>
+      <button onclick="switchTab('pwa')" id="tab-pwa" class="tab-btn px-3.5 py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-download text-[#C5A059]"></i> 10. App Offline
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== TAB 1: RESUMEN & AUDITORÍA ==================== -->
+    <section id="view-resumen" class="tab-view space-y-6">
+
+      <!-- OPERATIONAL AUDIT BANNER -->
+      <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-5 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="p-2 bg-amber-100 text-amber-800 rounded-lg shrink-0 mt-0.5">
+            <i class="fa-solid fa-clipboard-check text-lg"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h2 class="text-base font-extrabold text-amber-950 uppercase tracking-wide">
+                Auditoría Operativa &amp; Avisos de Movilidad · Viajes Planea
+              </h2>
+              <button onclick="switchTab('importante')" class="text-xs font-bold text-[#C8102E] underline hover:text-red-800">
+                Ver Condiciones y Normativa Completa &rarr;
+              </button>
+            </div>
+            <p class="text-xs text-amber-900 mb-3">
+              Verificación cruzada de la confirmación hotelera, plazas de garaje reservadas y enlaces locales en Madrid:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="bg-white/95 border border-emerald-200 rounded-lg p-3">
+                <span class="font-bold text-emerald-800 block mb-1"><i class="fa-solid fa-square-parking mr-1"></i>ALOJAMIENTO &amp; 2 PLAZAS DE PARKING (OK)</span>
+                <p class="text-slate-700">
+                  <strong>&bull; Reserva confirmada:</strong> 3 habitaciones Doble de Uso Individual (DUI) + Desayuno en <strong>Hotel Elba Madrid Alcalá</strong> (Loc. <code class="font-mono bg-slate-100 px-1">1943116_1943132_1943133</code> · Tarifa Vitaly).<br/>
+                  <strong>&bull; Garaje cubierto:</strong> Incluye <strong>2 plazas de parking</strong> reservadas en el propio establecimiento para los vehículos de los ejecutivos.
+                </p>
+              </div>
+              <div class="bg-white/95 border border-amber-300 rounded-lg p-3">
+                <span class="font-bold text-amber-800 block mb-1"><i class="fa-solid fa-taxi mr-1"></i>DESPLAZAMIENTOS URBANOS EN MADRID</span>
+                <p class="text-slate-700">
+                  No constan billetes de tren/avión ni transfer privado en este envío. Para desplazamientos urbanos entre el hotel, sedes de reunión, estación o aeropuerto sin vehículo propio, recomendamos Metro (Estación <strong>Ciudad Lineal</strong> a 350 m / <strong>Suanzes</strong>) o Taxi pasando el gasto a su empresa. Radio Taxi Madrid: <a href="tel:+34915478200" class="underline font-bold">915 47 82 00</a>.
+                </p>
+              </div>
+              <div class="bg-white/95 border border-sky-200 rounded-lg p-3">
+                <span class="font-bold text-sky-800 block mb-1"><i class="fa-solid fa-id-card mr-1 text-[#C5A059]"></i>PROTOCOLO DE CHECK-IN Y HORARIOS</span>
+                <p class="text-slate-700">
+                  <strong>&bull; Entrada (16/12/2026):</strong> A partir de las 15:00 h presentando <strong>DNI</strong> y referencia <code class="font-mono bg-slate-100 px-1">1943116_1943132_1943133</code>. Si alguno de los 3 viajeros llega <strong>después de las 20:00 h</strong>, debe avisar directamente al hotel (<a href="tel:+34913756800" class="underline font-bold">913 75 68 00</a>).<br/>
+                  <strong>&bull; Salida (17/12/2026):</strong> Check-out antes de las <strong>12:00 h</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOTEL CARD: HOTEL ELBA MADRID ALCALÁ -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-[#0F172A] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 text-white">
+            <i class="fa-solid fa-hotel text-[#C5A059] text-lg"></i>
+            <div>
+              <h3 class="font-bold text-base leading-tight">Hotel Elba Madrid Alcalá (4&#9733;)</h3>
+              <p class="text-xs text-slate-300">Sede de Alojamiento Oficial · 3 Habitaciones Doble Uso Individual (DUI) + Desayuno + 2 Plazas de Parking</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <i class="fa-regular fa-calendar-check mr-1"></i>Entrada: 16/12/2026 · Salida: 17/12/2026
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">
+              <i class="fa-solid fa-hashtag mr-1"></i>Loc: 1943116_1943132_1943133
+            </span>
+          </div>
+        </div>
+
+        <!-- PROMINENT CHECK-IN / CHECK-OUT DATES BAR -->
+        <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Fecha de Entrada (Check-in)</span>
+            <span class="font-extrabold text-sm text-[#0F172A]">Miércoles, 16 Dic 2026</span>
+            <span class="block text-[11px] text-slate-500">Desde 15:00 h (avisar si llega &gt; 20:00 h)</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Fecha de Salida (Check-out)</span>
+            <span class="font-extrabold text-sm text-[#0F172A]">Jueves, 17 Dic 2026</span>
+            <span class="block text-[11px] text-slate-500">Antes de las 12:00 h (3 PAX)</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Habitaciones &amp; Garaje</span>
+            <span class="font-extrabold text-sm text-[#0F172A]">3 Hab. DUI + 2 Parking</span>
+            <span class="block text-[11px] text-slate-500">Tarifa Corporativa Vitaly</span>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <span class="text-[11px] uppercase font-bold text-slate-400 block">Régimen Contratado</span>
+            <span class="font-extrabold text-sm text-emerald-700">Alojamiento y Desayuno (AD)</span>
+            <span class="block text-[11px] text-slate-500">Comidas/cenas a contratar y pasar dieta</span>
+          </div>
+        </div>
+
+        <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase text-slate-400">Ubicación y Contacto Verificado</p>
+            <p class="font-semibold text-slate-900"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1.5"></i>Calle de Alcalá, 476, San Blas-Canillejas, 28027 Madrid</p>
+            <p class="text-slate-600"><i class="fa-solid fa-phone text-slate-400 mr-1.5"></i>Recepción Hotel: <a href="tel:+34913756800" class="font-semibold underline">913 75 68 00</a> · Reservas: 914 86 65 69</p>
+            <div class="bg-sky-50 border border-sky-200 rounded-lg p-2.5 text-xs text-sky-950">
+              <i class="fa-solid fa-id-card text-sky-700 mr-1"></i><strong>Documentación en Recepción:</strong> Presentar <strong>DNI</strong> junto con el localizador <code class="font-mono bg-white px-1">1943116_1943132_1943133</code>. Solicitar acceso a las <strong>2 plazas de parking</strong> incluidas en la reserva.
+            </div>
+            <p class="text-xs text-slate-500 pt-0.5">
+              <i class="fa-solid fa-train-subway mr-1 text-[#C5A059]"></i>Metro Línea 5 (Estación <strong>Ciudad Lineal</strong> a 350 m y <strong>Suanzes</strong> a 550 m). Aeropuerto MAD a ~12–16 min en coche.
+            </p>
+          </div>
+          <div class="lg:col-span-2 bg-slate-50 rounded-lg p-3.5 border border-slate-200/80 text-xs space-y-2">
+            <p class="font-bold text-slate-800 uppercase">Rooming List Detallado (Fechas de Entrada y Salida por Viajero)</p>
+            <div class="grid grid-cols-1 gap-2" id="hotel-rooming-list">
+              <!-- Rendered dynamically by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONVERGENCE MATRIX TABLE -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-[#0F172A]">
+              <i class="fa-solid fa-table-list text-[#C5A059] mr-2"></i>Matriz Ejecutiva de Estancia, Parking y Movilidad
+            </h3>
+            <p class="text-xs text-slate-500">Consolidación nominal de habitaciones DUI, régimen de desayuno y asignación de plazas de garaje</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded">
+            Zona Horaria: CET (Madrid)
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase text-xs border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">Ejecutivo</th>
+                <th class="py-3 px-4 font-bold">Check-in (16 Dic 2026)</th>
+                <th class="py-3 px-4 font-bold">Parking &amp; Movilidad Local</th>
+                <th class="py-3 px-4 font-bold">Alojamiento (Elba Madrid Alcalá)</th>
+                <th class="py-3 px-4 font-bold">Check-out (17 Dic 2026)</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SERVICE CARDS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="transport-cards-grid">
+        <!-- Populated by JS -->
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: CRONOGRAMA DIARIO ==================== -->
+    <section id="view-itinerario" class="tab-view hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0F172A]">Cronograma Operativo Día a Día</h2>
+          <p class="text-xs text-slate-500">Todos los horarios en hora local peninsular (CET). Incluye protocolo de llegada hotelera, parking y salida.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="scrollToDay('day-1')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800">D1 · Mié 16 Dic</button>
+          <button onclick="scrollToDay('day-2')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800">D2 · Jue 17 Dic</button>
+        </div>
+      </div>
+      <div id="itinerary-container" class="space-y-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MAPA OPERATIVO (ESRI ARCGIS VERIFICADO) ==================== -->
+    <section id="view-mapa" class="tab-view hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#0F172A]">Mapa Logístico &amp; Puntos de Control (Coordenadas Verificadas)</h2>
+          <p class="text-xs text-slate-500">Hotel Elba Madrid Alcalá (C/ Alcalá, 476), Metro Ciudad Lineal, Aeropuerto MAD, Estación Atocha y Restauración cercana (Esri ArcGIS local-safe).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterMapMarkers('ALL')" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Todos</button>
+          <button onclick="filterMapMarkers('HOTEL')" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold">Hotel</button>
+          <button onclick="filterMapMarkers('TRANSPORTE')" class="px-3 py-1.5 rounded-lg bg-blue-100 text-blue-900 text-xs font-bold">Estaciones / Aeropuertos</button>
+          <button onclick="filterMapMarkers('DINING')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-900 text-xs font-bold">Sugerencias Gastronómicas</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+          <div id="corporate-map"></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm overflow-y-auto max-h-[480px] space-y-2.5" id="map-points-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GUÍA EJECUTIVA MADRID ==================== -->
+    <section id="view-sede" class="tab-view hidden space-y-5">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h2 class="text-lg font-extrabold text-[#0F172A] mb-1">Guía Ejecutiva de Madrid (Zona Alcalá / Ciudad Lineal / Suanzes) · Diciembre 2026</h2>
+        <p class="text-xs text-slate-500 mb-4">Climatología invernal, vestimenta recomendada, movilidad urbana y sugerencias gastronómicas verificadas a pie del hotel.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-400 mb-1"><i class="fa-solid fa-snowflake text-[#C5A059] mr-1"></i>Climatología Diciembre</p>
+            <p class="text-sm font-bold text-slate-900">Máx. 11 °C / Mín. 2 °C</p>
+            <p class="text-xs text-slate-600 mt-1">Invierno seco y frío en Madrid, especialmente a primera hora de la mañana y al anochecer. Posibles heladas matinales en accesos por M-30, M-40 y A-2.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-400 mb-1"><i class="fa-solid fa-shirt text-[#C5A059] mr-1"></i>Vestimenta Recomendada</p>
+            <p class="text-sm font-bold text-slate-900">Casual / Informal · Libre Elección</p>
+            <p class="text-xs text-slate-600 mt-1">Sin etiqueta formal requerida: vestimenta cómoda o casual de libre elección, acompañada de abrigo grueso para desplazamientos exteriores.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-xs font-bold uppercase text-slate-400 mb-1"><i class="fa-solid fa-taxi text-[#C5A059] mr-1"></i>Taxis &amp; Metro Madrid</p>
+            <p class="text-sm font-bold text-slate-900">Radio Taxi Madrid: 915 47 82 00</p>
+            <p class="text-xs text-slate-600 mt-1">Estación de Metro <strong>Ciudad Lineal</strong> (Línea 5) a 350 m y <strong>Suanzes</strong> a 550 m. Conexión directa con centro de Madrid (15 min) y rápido acceso en coche/taxi a IFEMA (4 km) y Aeropuerto MAD (7 km).</p>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#0F172A] mb-1">
+          Sugerencias Gastronómicas junto al Hotel Elba Madrid Alcalá (2 opciones verificadas por día · Libre Elección)
+        </h3>
+        <p class="text-xs text-slate-500 mb-4">Selección orientativa con direcciones y teléfonos 100 % verificados (sin reserva ni horario asignado, a libre elección del viajero):</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 1 (16 Dic) · Opción 1</span>
+            <h4 class="font-bold text-slate-900 mt-2">Restaurante Amodiño Suanzes</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. de Alcalá, 497, San Blas-Canillejas, 28027 Madrid</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>910 06 07 05</p>
+            <p class="text-xs text-slate-700">Cocina gallega y de mercado a apenas 2 minutos a pie del Hotel Elba Madrid Alcalá.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 1 (16 Dic) · Opción 2</span>
+            <h4 class="font-bold text-slate-900 mt-2">Restaurante A 476 (Hotel Elba Madrid Alcalá)</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. de Alcalá, 476, 28027 Madrid (En el propio hotel)</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>913 75 68 00</p>
+            <p class="text-xs text-slate-700">Restaurante a la carta del propio establecimiento con cocina española tradicional y moderna.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 2 (17 Dic) · Opción 1</span>
+            <h4 class="font-bold text-slate-900 mt-2">Restaurante Club Suanzes</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>Plaza de las Olivas, 5, 28027 Madrid</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>917 43 29 35</p>
+            <p class="text-xs text-slate-700">Menú ejecutivo diario, tapas y cocina española tradicional en el entorno de Suanzes.</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 hover:border-[#C5A059] transition">
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-800">Día 2 (17 Dic) · Opción 2</span>
+            <h4 class="font-bold text-slate-900 mt-2">La Taruka · Suanzes</h4>
+            <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>C. de Albasanz, 44, San Blas-Canillejas, 28037 Madrid</p>
+            <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-phone mr-1"></i>914 12 92 59</p>
+            <p class="text-xs text-slate-700">Propuesta gastronómica en el área empresarial de Julián Camarillo / Suanzes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: INFORMACIÓN IMPORTANTE (NORMATIVA VIAJES PLANEA) ==================== -->
+    <section id="view-importante" class="tab-view hidden space-y-5">
+
+      <!-- TOP HEADER BANNER -->
+      <div class="bg-[#0F172A] text-white rounded-xl p-5 border-l-4 border-[#C5A059] shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#C5A059] block mb-1">Condiciones Generales y Operativas · Viajes Planea</span>
+          <h2 class="text-lg sm:text-xl font-extrabold">Información Importante a Tener en Cuenta en Todos los Servicios Contratados</h2>
+          <p class="text-xs text-slate-300 mt-1">
+            <strong>Nota de Validez:</strong> Si usted ya ha recibido la documentación correspondiente de estos servicios en un correo anterior, por favor <strong>tenga en cuenta solamente la documentación e información actualizada</strong> facilitada en este envío.
+          </p>
+        </div>
+        <a href="tel:+34924952613" class="px-4 py-2.5 rounded-lg bg-[#C8102E] hover:bg-red-700 text-white text-xs font-bold flex items-center gap-2 shrink-0 self-start md:self-center">
+          <i class="fa-solid fa-headset"></i> Soporte 24h: 924 952 613
+        </a>
+      </div>
+
+      <!-- 1. VUELOS Y TRENES -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+          <i class="fa-solid fa-plane-departure text-[#0F172A]"></i>
+          <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">1. Transportes: Vuelos y Trenes</h3>
+        </div>
+        <div class="p-5 space-y-4 text-xs text-slate-700 leading-relaxed">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+              <p class="font-bold text-slate-900"><i class="fa-solid fa-ticket text-[#C5A059] mr-1.5"></i>Tarjetas de Embarque y Antelación</p>
+              <ul class="list-disc pl-4 space-y-1.5">
+                <li><strong>Envío de tarjetas de embarque:</strong> Cuando sea necesaria documentación adicional como tarjetas de embarque, se las haremos llegar entre <strong>23 y 24 horas antes</strong> de la salida del vuelo a su correo electrónico o vía WhatsApp al teléfono facilitado. Si viaja en fin de semana, le rogamos esté pendiente de su correo o teléfono.</li>
+                <li><strong>Antelación en aeropuerto:</strong> Recuerde estar en el aeropuerto con tiempo suficiente para gestiones previas al embarque. Desde <strong>Viajes Planea</strong> recomendamos llegar al menos <strong>2 horas antes</strong> de la salida del vuelo.</li>
+                <li><strong>Pasajeros Residentes:</strong> En caso de ser residente en Ceuta, Melilla, Islas Baleares o Islas Canarias, es aconsejable llevar junto con su documentación el certificado de residente.</li>
+                <li><strong>Derechos de los pasajeros:</strong> Puede consultar la normativa europea sobre derechos de embarque en <a href="https://transport.ec.europa.eu/transport-themes/passenger-rights/air_es" target="_blank" rel="noopener" class="text-blue-700 underline font-semibold">Comisión Europea · Derechos de los Pasajeros Aéreos</a>.</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+              <p class="font-bold text-slate-900"><i class="fa-solid fa-suitcase-rolling text-[#C5A059] mr-1.5"></i>Dimensiones de Equipaje de Mano y Asientos</p>
+              <div class="grid grid-cols-2 gap-2 my-2">
+                <div class="bg-white p-2.5 rounded border border-slate-200">
+                  <span class="font-bold text-[#0F172A] block"><i class="fa-solid fa-briefcase text-[#C5A059] mr-1"></i>Accesorio Personal</span>
+                  <span class="text-[11px] text-slate-600 block">Bajo el asiento delantero</span>
+                  <span class="font-mono font-bold text-[11px] text-slate-900">Máx. 40 x 30 x 15 cm</span>
+                </div>
+                <div class="bg-white p-2.5 rounded border border-slate-200">
+                  <span class="font-bold text-[#0F172A] block"><i class="fa-solid fa-suitcase text-[#C5A059] mr-1"></i>Equipaje de Cabina</span>
+                  <span class="text-[11px] text-slate-600 block">Compartimento superior</span>
+                  <span class="font-mono font-bold text-[11px] text-slate-900">Máx. 55 x 40 x 20 cm (10 kg)</span>
+                </div>
+              </div>
+              <ul class="list-disc pl-4 space-y-1.5">
+                <li><strong>Trenes:</strong> Las características del equipaje permitido aparecen detalladas en cada billete adjunto.</li>
+                <li><strong>Asignación de asientos:</strong> Salvo indicación expresa, los transportes incluyen asiento aleatorio. La selección de asiento concreto queda sujeta a disponibilidad y suplemento de la compañía.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+              <p class="font-bold mb-1"><i class="fa-solid fa-mobile-screen mr-1"></i>Nota Importante Aerolínea Ryanair</p>
+              <p>Si tiene vuelo confirmado con Ryanair, le informamos que su política de tarjetas de embarque exige llevar las tarjetas en <strong>formato digital</strong> emitidas desde la aplicación de Ryanair. Para facilitarle la tarea, desde Viajes Planea le adjuntamos imagen de la misma con la que podrá viajar y almacenarla en su móvil.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-100 border border-slate-200 text-slate-800">
+              <p class="font-bold mb-1"><i class="fa-solid fa-people-arrows mr-1"></i>Coordinación y Conexiones Locales</p>
+              <p>Si necesitan coordinar su desplazamiento con algún compañero, rogamos contacten entre ustedes directamente o con el departamento de Personas de su empresa. En caso de necesitar taxi o transporte público adicional para conexionar estación/aeropuerto con su lugar de reunión, debe contratarlo usted mismo y pasar el gasto al departamento correspondiente (recomendamos transporte público para contribuir con el medio ambiente).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. COCHES DE ALQUILER -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+          <i class="fa-solid fa-car text-[#0F172A]"></i>
+          <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">2. Coches de Alquiler: Condiciones de Recogida y Devolución</h3>
+        </div>
+        <div class="p-5 space-y-3 text-xs text-slate-700 leading-relaxed">
+          <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-red-950 font-medium">
+            <i class="fa-solid fa-triangle-exclamation text-[#C8102E] mr-1"></i>
+            <strong>Imprescindible en mostrador:</strong> Entregue el bono adjunto y <strong>NO contrate ningún servicio extra adicional</strong> que le puedan ofrecer en el mostrador de recogida sin previa autorización de Viajes Planea. Cualquier cargo no incluido contratado en destino <strong>no está autorizado</strong> y correrá a cargo del pasajero principal que firme el contrato.
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Documentación obligatoria:</strong> Documento de Identidad (DNI/Pasaporte) y Carné de conducir vigente con antigüedad mínima de 1 año. De no presentar esta documentación no podrá retirar el vehículo sin derecho a reembolso.</li>
+              <li><strong>Política de combustible (Lleno-Lleno):</strong> El coche se entrega con el depósito lleno y debe devolverse igualmente lleno. Recuerde guardar siempre el justificante del último repostaje.</li>
+              <li><strong>Edad mínima conductor:</strong> Sin cargo a partir de 25 años (entre 21 y 25 años puede aplicar suplemento; menores de 21 años no pueden retirar el vehículo).</li>
+            </ul>
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Horarios de oficina:</strong> Recoger o devolver el vehículo fuera de los horarios establecidos en el acuerdo o fuera del horario de apertura de la oficina puede suponer un cargo adicional no incluido.</li>
+              <li><strong>Paso de fronteras:</strong> Si tiene previsto cambiar de país con el vehículo, consulte previamente las condiciones generales de la compañía (algunas lo prohíben o aplican suplemento).</li>
+              <li><strong>Conexiones desde domicilio:</strong> Si necesita transporte adicional desde su domicilio a la estación/oficina, debe contratarlo usted mismo y pasar el gasto a su empresa.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ALOJAMIENTOS, SEGUROS Y DOCUMENTACIÓN INTERNACIONAL -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-hotel text-[#0F172A]"></i>
+            <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">3. Alojamientos y Dietas</h3>
+          </div>
+          <div class="p-5 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Llegadas tardías (después de las 20:00 h):</strong> Si tiene previsto llegar al alojamiento después de las 20:00 h, es obligatorio contactar directamente con el establecimiento para informar de dicha circunstancia y mantener garantizada la habitación.</li>
+              <li><strong>Hora de salida (Check-out):</strong> La salida de todos los establecimientos es <strong>antes de las 12:00 h</strong> del día de finalización de estancia; de lo contrario, el hotel puede aplicar cargos adicionales.</li>
+              <li><strong>Comidas y cenas:</strong> En caso de necesitar servicio de comida o cena no incluido en el régimen contratado, debe contratarlo a la llegada en el establecimiento y pasar el gasto de dieta a su empresa.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-shield-heart text-[#0F172A]"></i>
+            <h3 class="font-extrabold text-sm uppercase tracking-wide text-[#0F172A]">4. Seguros y Requisitos Sanitarios</h3>
+          </div>
+          <div class="p-5 space-y-2 text-xs text-slate-700 leading-relaxed">
+            <ul class="list-disc pl-4 space-y-1.5">
+              <li><strong>Seguros de viaje:</strong> Desde Viajes Planea siempre recomendamos y ofrecemos la contratación de seguro de viaje. Si aún no lo ha contratado, contacte con nosotros para gestionarlo.</li>
+              <li><strong>Información sanitaria y entrada a otros países:</strong> Es obligación del pasajero informarse de la documentación requerida por el país de destino antes del viaje. Puede consultar los requisitos oficiales actualizados en <a href="https://www.iatatravelcentre.com/" target="_blank" rel="noopener" class="text-blue-700 underline font-semibold">IATA Travel Centre</a>.</li>
+              <li><strong>Errores en documentación:</strong> Si detecta cualquier error en los servicios contratados, rogamos contacte urgentemente con nosotros para darle una pronta solución.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PROTOCOLO INCIDENCIAS 24H Y ENCUESTA DE SATISFACCIÓN -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+        <div class="lg:col-span-2 space-y-2 text-xs text-slate-700 leading-relaxed">
+          <h4 class="font-extrabold text-sm text-[#0F172A] uppercase">
+            <i class="fa-solid fa-phone-volume text-[#C8102E] mr-1.5"></i>Protocolo de Incidencias en Destino (Asistencia 24h)
+          </h4>
+          <p>
+            Ante cualquier incidencia o deficiencia en los servicios contratados, el cliente debe informar inmediatamente a la agencia. <strong>Viajes Planea</strong> dispone de un servicio de <strong>asistencia 24 horas (<a href="tel:+34924952613" class="font-bold text-[#C8102E] underline">924 952 613</a>)</strong> para dar soporte en destino. Se entenderá por incidencia todo aquello que no tenga lugar de conformidad con lo pactado. En caso de no notificar la incidencia acaecida en destino, Viajes Planea no asumirá responsabilidad alguna sobre la misma.
+          </p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-center space-y-2">
+          <p class="font-bold text-xs text-[#0F172A]">Tu opinión nos ayuda a mejorar</p>
+          <p class="text-[11px] text-slate-600">Comparte tu experiencia con el servicio de Viajes Planea en menos de 2 minutos.</p>
+          <a href="mailto:planea@viajesplanea.com?subject=Valoracion%20Servicio%20Viajes%20Planea%20-%20Hotel%20Elba%20Madrid" class="inline-block px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-[#C5A059] text-xs font-extrabold uppercase tracking-wider transition">
+            Valorar Servicio <i class="fa-solid fa-star ml-1"></i>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 6: ASISTENTE PLANIA ==================== -->
+    <section id="view-plania" class="tab-view hidden">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden max-w-4xl mx-auto">
+        <div class="bg-[#0F172A] text-white p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#C5A059] text-[#0F172A] flex items-center justify-center font-extrabold text-lg">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-base">PlanIA · Concierge Corporativo Offline</h3>
+              <p class="text-xs text-slate-300">Consulta localizador del hotel, parking, horarios de check-in/out, restaurantes o normativa de viaje</p>
+            </div>
+          </div>
+          <button onclick="toggleTts()" id="tts-toggle-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs font-semibold hover:bg-slate-700">
+            <i class="fa-solid fa-volume-high text-[#C5A059] mr-1"></i> Voz: Activa
+          </button>
+        </div>
+
+        <div id="chat-messages" class="p-4 h-80 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm max-w-[85%]">
+            <p class="font-bold text-xs text-[#0F172A] mb-1">PlanIA · Viajes Planea</p>
+            <p class="text-slate-700 text-xs leading-relaxed">
+              Hola. Tengo cargada la reserva confirmada en el Hotel Elba Madrid Alcalá (localizador 1943116_1943132_1943133) para Pascual David Peñarrocha López, Miguel Ángel Lucas y Luis Felipe Otamendi (entrada 16 de diciembre y salida 17 de diciembre de 2026), con 3 habitaciones DUI con desayuno y 2 plazas de parking. ¿Qué deseas consultar?
+            </p>
+          </div>
+        </div>
+
+        <div class="px-4 py-2 bg-slate-100 border-t border-slate-200 flex flex-wrap gap-1.5">
+          <button onclick="askPlanIA('Cual es el localizador y direccion del hotel')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Localizador y dirección</button>
+          <button onclick="askPlanIA('Cuantas plazas de parking hay incluidas')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Plazas de parking</button>
+          <button onclick="askPlanIA('Horario de entrada y salida del hotel')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Check-in / Check-out</button>
+          <button onclick="askPlanIA('Restaurantes cerca del Hotel Elba Alcala')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Restaurantes cercanos</button>
+          <button onclick="askPlanIA('Telefono asistencia 24 horas')" class="text-xs bg-white border border-slate-300 px-2.5 py-1 rounded-full hover:bg-slate-200">Asistencia 24h</button>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+          <input type="text" id="chat-input" placeholder="Ej: ¿Qué debo hacer si llego al hotel después de las 20:00 h?" class="flex-1 text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#0F172A]" />
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800">
+            Consultar <i class="fa-solid fa-paper-plane ml-1"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: DIETAS & LOGÍSTICA ==================== -->
+    <section id="view-gastos" class="tab-view hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="font-extrabold text-base text-[#0F172A]">
+            <i class="fa-solid fa-calculator text-[#C5A059] mr-2"></i>Calculadora de Gastos Directos Justificables
+          </h3>
+          <p class="text-xs text-slate-500">Control de gastos directos del viaje con ticket o factura para liquidación a su empresa (sin cálculo de kilometraje).</p>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Manutención / Comidas (€)</label>
+              <input type="number" step="0.5" id="calc-meals" value="45" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">Almuerzos / cenas no incluidos en AD</span>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Taxis / Transporte Público (€)</label>
+              <input type="number" step="0.5" id="calc-taxis" value="20" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">Desplazamientos urbanos en Madrid</span>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Peajes / Parking (€)</label>
+              <input type="number" step="0.5" id="calc-tolls" value="0" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">2 plazas parking hotel ya incluidas</span>
+            </div>
+            <div>
+              <label class="font-bold text-slate-700 block mb-1">Combustible Rent-a-Car (€)</label>
+              <input type="number" step="0.5" id="calc-fuel" value="0" oninput="recalcExpenses()" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono" />
+              <span class="text-[11px] text-slate-400">Ticket repostaje si aplica</span>
+            </div>
+          </div>
+          <div class="bg-slate-900 text-white rounded-xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-bold">Total Gastos Directos Estimados</p>
+              <p class="text-[11px] text-slate-400">Manutención + Taxis/Transporte + Peajes/Parking + Combustible</p>
+            </div>
+            <p id="calc-total" class="text-2xl font-extrabold text-[#C5A059]">65,00 €</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3 flex flex-col justify-between">
+          <div class="space-y-3">
+            <h3 class="font-extrabold text-base text-[#0F172A]">
+              <i class="fa-solid fa-file-invoice-dollar text-[#C5A059] mr-2"></i>Resumen de Servicios Contratados (PVP)
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Por política de confidencialidad comercial de <strong>Viajes Planea</strong>, los importes netos de proveedor no se muestran en este dossier. El desglose económico PVP se facilitará tras la validación del departamento de administración/facturación.
+            </p>
+            <div class="divide-y divide-slate-200 text-xs pt-1">
+              <div class="py-2 flex justify-between">
+                <span>Hotel Elba Madrid Alcalá (3 Hab. DUI · AD · 16–17 Dic 2026)</span>
+                <span class="font-semibold text-slate-500">Confirmado · Según PVP</span>
+              </div>
+              <div class="py-2 flex justify-between">
+                <span>Parking Hotel Elba Madrid Alcalá (2 plazas · 1 noche)</span>
+                <span class="font-semibold text-slate-500">Confirmado · Según PVP</span>
+              </div>
+              <div class="py-2 flex justify-between">
+                <span>Titulares asignados (3 PAX)</span>
+                <span class="font-semibold text-slate-700">P. D. Peñarrocha · M. Á. Lucas · L. F. Otamendi</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] text-slate-600">
+            <i class="fa-solid fa-circle-info text-[#C5A059] mr-1"></i>Para solicitar factura desglosada o añadir importes PVP al dossier, contactar con <strong>planea@viajesplanea.com</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: ASISTENCIA & COBERTURAS ==================== -->
+    <section id="view-seguro" class="tab-view hidden space-y-5">
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-xs text-amber-900">
+        <strong><i class="fa-solid fa-circle-info mr-1"></i>Nota de Auditoría de Seguros:</strong> No se ha adjuntado póliza de asistencia en viaje independiente en este lote documental. Desde Viajes Planea recomendamos siempre la contratación de seguro de viaje. Ante cualquier incidencia en destino, contacte de inmediato con nuestro teléfono 24 horas: <strong>924 952 613</strong>.
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs">
+          <h3 class="font-bold text-sm text-[#0F172A]"><i class="fa-solid fa-hotel text-[#C5A059] mr-1.5"></i>Garantía de Alojamiento · Hotel Elba Madrid Alcalá</h3>
+          <p><strong>Localizador:</strong> <code class="bg-slate-100 px-1">1943116_1943132_1943133</code> · <strong>Tarifa:</strong> Corporativa Vitaly</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700 pt-1">
+            <li>3 habitaciones Doble de Uso Individual (DUI) en régimen de Alojamiento y Desayuno (AD) para la noche del 16 al 17 de diciembre de 2026.</li>
+            <li>Garantía de habitación: en caso de llegada posterior a las <strong>20:00 h</strong>, avisar directamente al teléfono de recepción del hotel (<strong>913 75 68 00</strong>).</li>
+            <li>Soporte en destino 24 horas de Viajes Planea en el <strong>924 952 613</strong>.</li>
+          </ul>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-2 text-xs">
+          <h3 class="font-bold text-sm text-[#0F172A]"><i class="fa-solid fa-square-parking text-[#C5A059] mr-1.5"></i>Garantía de Plazas de Garaje · Parking Hotel</h3>
+          <p><strong>Asignación:</strong> 2 plazas de aparcamiento en el propio establecimiento</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-700 pt-1">
+            <li>Incluidas dentro de la reserva confirmada <code class="bg-slate-100 px-1">1943116_1943132_1943133</code> para la estancia del 16 al 17 de diciembre de 2026.</li>
+            <li>Comunicar las matrículas en recepción a la llegada para validar el acceso y salida sin cargo adicional en mostrador.</li>
+            <li>Respetar el horario de salida del establecimiento (antes de las <strong>12:00 h</strong> del 17 de diciembre).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 9: TARIFAS & EQUIPAJE ==================== -->
+    <section id="view-condiciones" class="tab-view hidden space-y-4">
+      <div class="bg-slate-900 text-white p-4 rounded-xl flex items-center gap-3 text-xs">
+        <i class="fa-solid fa-suitcase-rolling text-[#C5A059] text-lg"></i>
+        <p><strong>Estándar Corporativo Viajes Planea:</strong> En caso de combinar esta estancia con desplazamientos aéreos o ferroviarios, se recomienda como estándar mínimo <strong>equipaje de mano en cabina (accesorio personal 40x30x15 cm + trolley de cabina 55x40x20 cm / 10 kg)</strong>.</p>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+          <h3 class="font-bold text-base text-[#0F172A]">Resumen de Condiciones Tarifarias de los Servicios Confirmados</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 uppercase border-b border-slate-200">
+                <th class="py-3 px-4">Servicio / Proveedor</th>
+                <th class="py-3 px-4">Titulares</th>
+                <th class="py-3 px-4">Tarifa / Régimen</th>
+                <th class="py-3 px-4">Condiciones Operativas</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-3 px-4 font-bold">Hotel Elba Madrid Alcalá (3 Hab. DUI)</td>
+                <td class="py-3 px-4">Pascual David Peñarrocha López · Miguel Ángel Lucas · Luis Felipe Otamendi</td>
+                <td class="py-3 px-4 text-emerald-700 font-semibold">Tarifa Vitaly · Alojamiento y Desayuno (AD)</td>
+                <td class="py-3 px-4">Entrada 16/12/2026 (avisar si llega &gt; 20:00 h) · Salida 17/12/2026 antes de las 12:00 h · Loc. 1943116_1943132_1943133.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-bold">Parking Hotel Elba Madrid Alcalá (2 Plazas)</td>
+                <td class="py-3 px-4">Asignación compartida (3 ejecutivos / 2 vehículos)</td>
+                <td class="py-3 px-4 text-emerald-700 font-semibold">Tarifa Corporativa · 1 Noche (16–17/12/2026)</td>
+                <td class="py-3 px-4">2 plazas incluidas en la confirmación hotelera. Identificarse con DNI y localizador en recepción.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 10: APP OFFLINE (PWA) ==================== -->
+    <section id="view-pwa" class="tab-view hidden">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm max-w-2xl mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-[#0F172A] text-[#C5A059] flex items-center justify-center text-2xl mx-auto shadow">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-[#0F172A]">Guardar Dossier en el Móvil (Modo Sin Conexión)</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Este archivo HTML es autocontenido. Puedes guardarlo en la pantalla de inicio de tu teléfono para consultar el localizador hotelero (1943116_1943132_1943133), horarios y direcciones sin cobertura.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs pt-2">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="font-bold text-slate-900 mb-1.5"><i class="fa-brands fa-apple mr-1"></i> iPhone / iPad (Safari)</p>
+            <ol class="list-decimal pl-4 space-y-1 text-slate-600">
+              <li>Abre este archivo en <strong>Safari</strong>.</li>
+              <li>Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba).</li>
+              <li>Selecciona <strong>"Añadir a pantalla de inicio"</strong>.</li>
+            </ol>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="font-bold text-slate-900 mb-1.5"><i class="fa-brands fa-android mr-1 text-emerald-600"></i> Android / PC (Chrome)</p>
+            <ol class="list-decimal pl-4 space-y-1 text-slate-600">
+              <li>Abre este archivo en <strong>Google Chrome</strong>.</li>
+              <li>Pulsa el menú de los <strong>tres puntos (&#8942;)</strong> arriba a la derecha.</li>
+              <li>Pulsa <strong>"Añadir a pantalla de inicio"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400 border-t border-slate-200 mt-10">
+    Viajes Planea · Calle Héroes de Cascorro, 5 · 06004 Badajoz · Asistencia 24h: 924 952 613 · planea@viajesplanea.com
+  </footer>
+
+  <!-- PWA MODAL -->
+  <div id="pwa-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-[#0F172A]">Acceso Rápido en Móvil</h3>
+        <button onclick="closePwaModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-600">En iOS Safari pulsa <strong>Compartir &rarr; Añadir a pantalla de inicio</strong>. En Android Chrome pulsa <strong>Menú (&#8942;) &rarr; Instalar aplicación</strong>.</p>
+      <button onclick="closePwaModal()" class="w-full py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Entendido</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STRUCTURED CORPORATE DATA ====================
+    const TRAVELERS = [
+      {
+        id: 'PASCUAL',
+        name: 'Pascual David Peñarrocha López',
+        role: 'Ejecutivo · Habitación DUI 1',
+        arrival: '16/12/2026 · Desde 15:00 h (Avisar al hotel 913 75 68 00 si llega después de las 20:00 h)',
+        transfer: '2 plazas de parking reservadas en Hotel Elba Madrid Alcalá (para los 3 ejecutivos). Metro Ciudad Lineal a 350 m.',
+        hotelInOut: 'Entrada: 16/12/2026 · Salida: 17/12/2026 (1 noche · Hab. DUI + Desayuno)',
+        departure: '17/12/2026 · Check-out antes de las 12:00 h'
+      },
+      {
+        id: 'MIGUEL',
+        name: 'Miguel Ángel Lucas',
+        role: 'Ejecutivo · Habitación DUI 2',
+        arrival: '16/12/2026 · Desde 15:00 h (Avisar al hotel 913 75 68 00 si llega después de las 20:00 h)',
+        transfer: '2 plazas de parking reservadas en Hotel Elba Madrid Alcalá (para los 3 ejecutivos). Metro Ciudad Lineal a 350 m.',
+        hotelInOut: 'Entrada: 16/12/2026 · Salida: 17/12/2026 (1 noche · Hab. DUI + Desayuno)',
+        departure: '17/12/2026 · Check-out antes de las 12:00 h'
+      },
+      {
+        id: 'LUIS',
+        name: 'Luis Felipe Otamendi',
+        role: 'Ejecutivo · Habitación DUI 3',
+        arrival: '16/12/2026 · Desde 15:00 h (Avisar al hotel 913 75 68 00 si llega después de las 20:00 h)',
+        transfer: '2 plazas de parking reservadas en Hotel Elba Madrid Alcalá (para los 3 ejecutivos). Metro Ciudad Lineal a 350 m.',
+        hotelInOut: 'Entrada: 16/12/2026 · Salida: 17/12/2026 (1 noche · Hab. DUI + Desayuno)',
+        departure: '17/12/2026 · Check-out antes de las 12:00 h'
+      }
+    ];
+
+    const TRANSPORT_CARDS = [
+      {
+        paxIds: ['PASCUAL', 'MIGUEL', 'LUIS'],
+        type: 'ALOJAMIENTO CONFIRMADO · HOTEL ELBA',
+        badge: '16 Dic -> 17 Dic 2026 (1 Noche)',
+        title: 'Hotel Elba Madrid Alcalá · 3 Habitaciones DUI + Desayuno',
+        details: [
+          '<strong>Titulares:</strong> Pascual David Peñarrocha López, Miguel Ángel Lucas y Luis Felipe Otamendi.',
+          '<strong>Localizador:</strong> <code>1943116_1943132_1943133</code> · <strong>Tarifa:</strong> Corporativa Vitaly.',
+          '<strong>Régimen:</strong> Alojamiento y Desayuno (AD) en 3 habitaciones Doble de Uso Individual.',
+          '<strong>Protocolo Recepción:</strong> Presentar DNI y localizador. Recordar avisar al hotel (913 75 68 00) en llegadas posteriores a las 20:00 h y realizar check-out antes de las 12:00 h.'
+        ]
+      },
+      {
+        paxIds: ['PASCUAL', 'MIGUEL', 'LUIS'],
+        type: 'GARAJE & MOVILIDAD · PARKING INCLUIDO',
+        badge: '2 Plazas de Parking Reservadas',
+        title: 'Parking Privado Hotel Elba Madrid Alcalá',
+        details: [
+          '<strong>Asignación:</strong> 2 plazas de aparcamiento reservadas en el garaje del hotel para la noche del 16 al 17 de diciembre de 2026.',
+          '<strong>Dirección acceso:</strong> Calle de Alcalá, 476, San Blas-Canillejas, 28027 Madrid.',
+          '<strong>Conexiones urbanas:</strong> Estación de Metro Ciudad Lineal (Línea 5) a 350 m; Radio Taxi Madrid: 915 47 82 00.'
+        ]
+      }
+    ];
+
+    const ITINERARY_DAYS = [
+      {
+        id: 'day-1',
+        dayLabel: 'DÍA 1 · MIÉRCOLES 16 DICIEMBRE 2026',
+        subtitle: 'Llegada a Madrid, Acceso a Parking y Check-in en Hotel Elba Madrid Alcalá',
+        events: [
+          { time: 'Desde 15:00', pax: ['ALL'], badge: 'HOTEL CHECK-IN', title: 'Entrada Hotel Elba Madrid Alcalá · 3 Habitaciones DUI + Desayuno', desc: 'Calle de Alcalá, 476, 28027 Madrid (Loc. 1943116_1943132_1943133). Check-in para Pascual David Peñarrocha López, Miguel Ángel Lucas y Luis Felipe Otamendi presentando DNI en recepción.' },
+          { time: '15:00', pax: ['ALL'], badge: 'PARKING', title: 'Acceso a las 2 Plazas de Parking Reservadas en el Hotel', desc: 'Confirmar matrículas en recepción a la llegada para hacer uso de las 2 plazas de garaje incluidas en la reserva.' },
+          { time: 'Límite 20:00', pax: ['ALL'], badge: 'AVISO HOTEL', title: 'Protocolo de Llegada Tardía (después de las 20:00 h)', desc: 'Si alguno de los viajeros prevé llegar después de las 20:00 h, es obligatorio llamar directamente a recepción (913 75 68 00) para mantener garantizada la habitación.' },
+          { time: 'Noche', pax: ['ALL'], badge: 'AGENDA', title: 'Cena en Madrid (Libre Elección)', desc: 'Comidas y cenas no incluidas en el régimen de Alojamiento y Desayuno (AD). Consultar sugerencias gastronómicas verificadas en la pestaña Guía Ejecutiva y pasar ticket de dieta a la empresa.' }
+        ]
+      },
+      {
+        id: 'day-2',
+        dayLabel: 'DÍA 2 · JUEVES 17 DICIEMBRE 2026',
+        subtitle: 'Desayuno Ejecutivo, Check-out Hotel y Salida de Parking',
+        events: [
+          { time: '07:30 – 10:30', pax: ['ALL'], badge: 'HOTEL', title: 'Desayuno Buffet en Hotel Elba Madrid Alcalá', desc: 'Incluido en las 3 habitaciones DUI para Pascual David Peñarrocha López, Miguel Ángel Lucas y Luis Felipe Otamendi.' },
+          { time: 'Antes 12:00', pax: ['ALL'], badge: 'HOTEL CHECK-OUT', title: 'Salida (Check-out) del Hotel y Retirada de Vehículos del Parking', desc: 'Salida obligatoria antes de las 12:00 h del 17/12/2026 para evitar cargos adicionales.' },
+          { time: 'Tarde', pax: ['ALL'], badge: 'TAXI RECOMENDADO', title: 'Desplazamientos de Regreso / Reuniones en Madrid', desc: 'En caso de precisar taxi o metro para conexiones en Madrid sin vehículo propio, gestionar directamente y pasar el gasto a su empresa.' }
+        ]
+      }
+    ];
+
+    // ==================== VERIFIED COORDINATES ====================
+    const MAP_POINTS = [
+      {
+        name: 'Hotel Elba Madrid Alcalá (Sede Alojamiento)',
+        cat: 'HOTEL',
+        lat: 40.43935,
+        lng: -3.63413,
+        address: 'Calle de Alcalá, 476, San Blas-Canillejas, 28027 Madrid · Tel. 913 75 68 00',
+        desc: 'Entrada 16/12 · Salida 17/12 · 3 Hab. DUI AD + 2 Plazas Parking (Loc. 1943116_1943132_1943133)'
+      },
+      {
+        name: 'Restaurante Amodiño Suanzes (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 40.44045,
+        lng: -3.63110,
+        address: 'C. de Alcalá, 497, San Blas-Canillejas, 28027 Madrid · Tel. 910 06 07 05',
+        desc: 'Día 1 · Opción 1 · Cocina gallega y de mercado a 2 min a pie del hotel'
+      },
+      {
+        name: 'Restaurante A 476 · Hotel Elba (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 40.43925,
+        lng: -3.63425,
+        address: 'C. de Alcalá, 476, 28027 Madrid · Tel. 913 75 68 00',
+        desc: 'Día 1 · Opción 2 · Restaurante a la carta en el propio establecimiento'
+      },
+      {
+        name: 'Restaurante Club Suanzes (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 40.44225,
+        lng: -3.62950,
+        address: 'Plaza de las Olivas, 5, 28027 Madrid · Tel. 917 43 29 35',
+        desc: 'Día 2 · Opción 1 · Menú ejecutivo y cocina tradicional en Suanzes'
+      },
+      {
+        name: 'La Taruka · Suanzes (Sugerencia Gastronómica)',
+        cat: 'DINING',
+        lat: 40.43680,
+        lng: -3.62790,
+        address: 'C. de Albasanz, 44, San Blas-Canillejas, 28037 Madrid · Tel. 914 12 92 59',
+        desc: 'Día 2 · Opción 2 · Restaurante en entorno empresarial Suanzes / Julián Camarillo'
+      },
+      {
+        name: 'Estación de Metro Ciudad Lineal (Línea 5)',
+        cat: 'TRANSPORTE',
+        lat: 40.43810,
+        lng: -3.63830,
+        address: 'Calle de Alcalá / Plaza de Ciudad Lineal, 28027 Madrid',
+        desc: 'Conexión Metro Línea 5 a 350 m del Hotel Elba Madrid Alcalá'
+      },
+      {
+        name: 'Aeropuerto Adolfo Suárez Madrid-Barajas (MAD)',
+        cat: 'TRANSPORTE',
+        lat: 40.49830,
+        lng: -3.56760,
+        address: 'Av. de la Hispanidad, s/n, 28042 Madrid · Tel. 913 21 10 00',
+        desc: 'A ~7 km del Hotel Elba Madrid Alcalá (12–16 min en coche/taxi)'
+      },
+      {
+        name: 'Estación de Madrid-Puerta de Atocha-Almudena Grandes',
+        cat: 'TRANSPORTE',
+        lat: 40.40650,
+        lng: -3.68950,
+        address: 'Plaza del Emperador Carlos V, 28045 Madrid · Tel. 912 43 23 43',
+        desc: 'Estación ferroviaria AVE / Larga Distancia (~9 km del hotel)'
+      }
+    ];
+
+    // ==================== STATE & FILTERING ====================
+    let currentPax = 'ALL';
+    let mapInstance = null;
+    let mapMarkers = [];
+    let mapRetryCount = 0;
+    let ttsEnabled = true;
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+      } else {
+        openPwaModal();
+      }
+    }
+
+    function setPaxFilter(paxId) {
+      currentPax = paxId;
+      document.querySelectorAll('.pax-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pax === paxId);
+      });
+      const banner = document.getElementById('active-filter-banner');
+      if (paxId === 'ALL') {
+        banner.classList.add('hidden');
+      } else {
+        const found = TRAVELERS.find(t => t.id === paxId);
+        document.getElementById('active-filter-name').textContent = found ? found.name : paxId;
+        banner.classList.remove('hidden');
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      const filteredTravelers = currentPax === 'ALL'
+        ? TRAVELERS
+        : TRAVELERS.filter(t => t.id === currentPax);
+
+      const roomingEl = document.getElementById('hotel-rooming-list');
+      roomingEl.innerHTML = filteredTravelers.map(t => `
+        <div class="bg-white p-2.5 rounded border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span><i class="fa-solid fa-bed text-[#C5A059] mr-1.5"></i><strong>${t.name}</strong></span>
+          <span class="text-[11px] px-2.5 py-0.5 rounded bg-slate-100 text-slate-800 font-semibold shrink-0">In: 16/12 · Out: 17/12 · DUI AD · Loc. 1943116_1943132_1943133</span>
+        </div>
+      `).join('');
+
+      const tbodyEl = document.getElementById('matrix-tbody');
+      tbodyEl.innerHTML = filteredTravelers.map(t => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4 font-bold text-[#0F172A]">
+            ${t.name}
+            <span class="block text-[11px] font-normal text-slate-500">${t.role}</span>
+          </td>
+          <td class="py-3 px-4 text-xs text-slate-700">${t.arrival}</td>
+          <td class="py-3 px-4 text-xs text-slate-700">${t.transfer}</td>
+          <td class="py-3 px-4 text-xs font-semibold text-slate-800">${t.hotelInOut}</td>
+          <td class="py-3 px-4 text-xs text-slate-700">${t.departure}</td>
+        </tr>
+      `).join('');
+
+      const filteredCards = currentPax === 'ALL'
+        ? TRANSPORT_CARDS
+        : TRANSPORT_CARDS.filter(c => c.paxIds.includes(currentPax));
+
+      document.getElementById('transport-cards-grid').innerHTML = filteredCards.map(c => `
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#0F172A] text-[#C5A059]">${c.type}</span>
+            <span class="text-xs font-semibold text-slate-500">${c.badge}</span>
+          </div>
+          <h4 class="font-bold text-base text-slate-900">${c.title}</h4>
+          <ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+            ${c.details.map(d => `<li>${d}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      const itinEl = document.getElementById('itinerary-container');
+      itinEl.innerHTML = ITINERARY_DAYS.map(day => {
+        const visibleEvents = currentPax === 'ALL'
+          ? day.events
+          : day.events.filter(ev => ev.pax.includes('ALL') || ev.pax.includes(currentPax));
+
+        if (visibleEvents.length === 0) return '';
+
+        return `
+          <div id="${day.id}" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-[#0F172A] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm tracking-wide text-[#C5A059]">${day.dayLabel}</h3>
+              <span class="text-xs text-slate-300">${day.subtitle}</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${visibleEvents.map(ev => `
+                <div class="p-4 flex flex-col sm:flex-row sm:items-start gap-3 hover:bg-slate-50">
+                  <div class="sm:w-32 shrink-0">
+                    <span class="inline-block font-mono text-xs font-bold bg-slate-100 text-slate-900 px-2.5 py-1 rounded">${ev.time}</span>
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">${ev.badge}</span>
+                      <h4 class="font-bold text-sm text-slate-900">${ev.title}</h4>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${ev.desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TABS & MAP (ESRI ARCGIS LOCAL-SAFE) ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'text-white');
+        if (btn.id === 'tab-importante') {
+          btn.classList.add('text-[#C8102E]');
+        } else {
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      document.getElementById('view-' + tabName).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-' + tabName);
+      activeBtn.classList.add('active');
+      activeBtn.classList.remove('text-slate-600', 'text-[#C8102E]');
+
+      if (tabName === 'mapa') {
+        setTimeout(() => initMap(), 150);
+        setTimeout(() => { if (mapInstance) mapInstance.invalidateSize(true); }, 450);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToDay(dayId) {
+      const el = document.getElementById(dayId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        if (mapRetryCount < 6) {
+          mapRetryCount++;
+          setTimeout(initMap, 200);
+        }
+        return;
+      }
+      if (!mapInstance) {
+        mapInstance = L.map('corporate-map').setView([40.43935, -3.63413], 15);
+        const street = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        }).addTo(mapInstance);
+        const topo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        });
+        const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 19
+        });
+        L.control.layers({ 'Callejero Esri': street, 'Topográfico': topo, 'Satélite': sat }, null, { position: 'topright' }).addTo(mapInstance);
+        filterMapMarkers('ALL');
+        window.addEventListener('resize', () => {
+          if (mapInstance) mapInstance.invalidateSize(true);
+        });
+      }
+      setTimeout(() => mapInstance.invalidateSize(true), 150);
+    }
+
+    function filterMapMarkers(cat) {
+      if (!mapInstance) return;
+      mapMarkers.forEach(m => { if (m) mapInstance.removeLayer(m); });
+      mapMarkers = [];
+
+      const pts = cat === 'ALL' ? MAP_POINTS : MAP_POINTS.filter(p => p.cat === cat);
+      const listEl = document.getElementById('map-points-list');
+      listEl.innerHTML = '';
+      const boundsCoords = [];
+
+      pts.forEach((pt, idx) => {
+        const color = pt.cat === 'HOTEL' ? '#C5A059' : pt.cat === 'TRANSPORTE' ? '#1D4ED8' : '#C8102E';
+        const iconHtml = `<div style="background:${color};color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);font-size:12px;"><i class="fa-solid fa-location-dot"></i></div>`;
+        const marker = L.marker([pt.lat, pt.lng], {
+          icon: L.divIcon({ className: 'leaflet-div-icon', html: iconHtml, iconSize: [30, 30], iconAnchor: [15, 15] })
+        }).addTo(mapInstance).bindPopup(`<strong>${pt.name}</strong><br><span style="font-size:11px;color:#475569;">${pt.address}</span><br><span style="font-size:12px;">${pt.desc}</span>`);
+        mapMarkers.push(marker);
+        boundsCoords.push([pt.lat, pt.lng]);
+
+        const item = document.createElement('div');
+        item.className = 'p-3 rounded-lg border border-slate-200 hover:border-[#0F172A] cursor-pointer transition';
+        item.innerHTML = `<p class="font-bold text-xs text-[#0F172A]">${pt.name}</p><p class="text-[11px] font-semibold text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-[#C8102E] mr-1"></i>${pt.address}</p><p class="text-[11px] text-slate-500 mt-0.5">${pt.desc}</p>`;
+        item.onclick = () => focusMapByIndex(idx);
+        listEl.appendChild(item);
+      });
+
+      if (boundsCoords.length > 1) {
+        mapInstance.fitBounds(L.latLngBounds(boundsCoords), { padding: [40, 40], maxZoom: 15 });
+      } else if (boundsCoords.length === 1) {
+        mapInstance.setView(boundsCoords[0], 16);
+      }
+    }
+
+    function focusMapByIndex(idx) {
+      const marker = mapMarkers[idx];
+      if (!marker || !mapInstance) return;
+      mapInstance.flyTo(marker.getLatLng(), 16, { animate: true, duration: 0.8 });
+      marker.openPopup();
+    }
+
+    // ==================== PLANIA ASSISTANT & TTS (DYNAMIC ARRAYS) ====================
+    function toggleTts() {
+      ttsEnabled = !ttsEnabled;
+      document.getElementById('tts-toggle-btn').innerHTML = ttsEnabled
+        ? '<i class="fa-solid fa-volume-high text-[#C5A059] mr-1"></i> Voz: Activa'
+        : '<i class="fa-solid fa-volume-xmark text-slate-400 mr-1"></i> Voz: Silenciada';
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'es-ES';
+      const voices = window.speechSynthesis.getVoices();
+      const femaleEs = voices.find(v => v.lang.startsWith('es') && /helena|laura|monica|elvira|lucia|female/i.test(v.name))
+        || voices.find(v => v.lang.startsWith('es'));
+      if (femaleEs) utter.voice = femaleEs;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      input.value = '';
+      askPlanIA(q);
+    }
+
+    function askPlanIA(question) {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML += `<div class="bg-[#0F172A] text-white rounded-xl p-3 max-w-[80%] ml-auto text-xs">${question}</div>`;
+
+      const q = question.toLowerCase();
+      const namesList = TRAVELERS.map(t => t.name).join(', ');
+      const diningPoints = MAP_POINTS.filter(p => p.cat === 'DINING');
+      let reply = `Reserva confirmada en el Hotel Elba Madrid Alcalá (Calle de Alcalá, 476, Madrid) con localizador 1943116_1943132_1943133 para ${namesList}. Entrada el 16 de diciembre y salida antes de las 12:00 h del 17 de diciembre de 2026.`;
+
+      if (q.includes('localizador') || q.includes('direccion') || q.includes('dirección') || q.includes('hotel')) {
+        reply = `El alojamiento confirmado es el Hotel Elba Madrid Alcalá, situado en Calle de Alcalá, 476, 28027 Madrid (teléfono recepción 913 75 68 00), con localizador 1943116_1943132_1943133 a nombre de ${namesList}.`;
+      } else if (q.includes('parking') || q.includes('garaje') || q.includes('coche') || q.includes('aparcamiento')) {
+        reply = `La reserva incluye 3 habitaciones Doble de Uso Individual con desayuno y 2 plazas de parking en el propio Hotel Elba Madrid Alcalá para la noche del 16 al 17 de diciembre.`;
+      } else if (q.includes('entrada') || q.includes('salida') || q.includes('check') || q.includes('20:00') || q.includes('horario')) {
+        reply = `La entrada (check-in) es el miércoles 16 de diciembre de 2026 a partir de las 15:00 h; si alguno de los viajeros llega después de las 20:00 h debe avisar directamente al hotel al 913 75 68 00. La salida (check-out) es el jueves 17 de diciembre antes de las 12:00 h.`;
+      } else if (q.includes('restaurante') || q.includes('comer') || q.includes('cenar')) {
+        const list = diningPoints.map(p => `${p.name} (${p.address})`).join('; ');
+        reply = `Sugerencias gastronómicas verificadas junto al Hotel Elba Madrid Alcalá a libre elección: ${list}.`;
+      } else if (q.includes('asistencia') || q.includes('24') || q.includes('telefono') || q.includes('emergencia')) {
+        reply = `El servicio de asistencia 24 horas de Viajes Planea es el 924 952 613 (correo planea@viajesplanea.com). Recuerda notificar cualquier incidencia en destino de forma inmediata para poder darle soporte.`;
+      }
+
+      box.innerHTML += `<div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm max-w-[85%] text-xs text-slate-800"><strong class="text-[#0F172A] block mb-1">PlanIA · Viajes Planea</strong>${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+      speakText(reply);
+    }
+
+    // ==================== EXPENSE CALCULATOR (4 DIRECT EXPENSES ONLY) ====================
+    function recalcExpenses() {
+      const meals = parseFloat(document.getElementById('calc-meals').value) || 0;
+      const taxis = parseFloat(document.getElementById('calc-taxis').value) || 0;
+      const tolls = parseFloat(document.getElementById('calc-tolls').value) || 0;
+      const fuel = parseFloat(document.getElementById('calc-fuel').value) || 0;
+      const total = meals + taxis + tolls + fuel;
+      document.getElementById('calc-total').textContent = total.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    }
+
+    function openPwaModal() {
+      const m = document.getElementById('pwa-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closePwaModal() {
+      const m = document.getElementById('pwa-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Dynamic PWA Manifest
+    (function injectManifest() {
+      const manifest = {
+        name: 'Dossier Corporativo · Madrid Diciembre 2026 | Viajes Planea',
+        short_name: 'Planea Madrid',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#0F172A',
+        theme_color: '#0F172A'
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
